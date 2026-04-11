@@ -122,12 +122,10 @@ new #[Title('My Tasks')] class extends Component {
                         <flux:icon.briefcase class="size-10 text-primary-500" />
                     </div>
                     <flux:heading level="4" class="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                        {{ __('Ready to
-                                                                                                                                                                                                                                                                        start something new?') }}
+                        {{ __('Ready to start something new?') }}
                     </flux:heading>
                     <flux:subheading class="text-center max-w-xs mb-8">
-                        {{ __('You haven\'t posted any tasks yet. Create your
-                                                                                                                                                                                                                                                                        first task to find great talent.') }}
+                        {{ __('You haven\'t posted any tasks yet. Create your first task to find great talent.') }}
                     </flux:subheading>
                     <flux:button variant="primary"
                         class="bg-primary-600 hover:bg-primary-700 text-white rounded-xl px-6 py-3 font-bold"
