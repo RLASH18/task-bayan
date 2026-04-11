@@ -12,6 +12,9 @@ Route::get('/oauth/{provider}/callback', [SocialController::class, 'callback'])
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::livewire('/tasks', 'pages::customer.tasks.index')->name('tasks.index');
+    Route::livewire('tasks/create', 'pages::customer.tasks.create')->name('tasks.create');
 });
 
 require __DIR__.'/settings.php';

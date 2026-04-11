@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Repositories\Eloquents\CategoryRepository;
+use App\Repositories\Eloquents\TaskRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -11,11 +15,21 @@ use Illuminate\Validation\Rules\Password;
 class AppServiceProvider extends ServiceProvider
 {
     /**
+     * Map repository interfaces to their eloquent implementations.
+     */
+    protected $repositories = [
+        CategoryRepositoryInterface::class => CategoryRepository::class,
+        TaskRepositoryInterface::class => TaskRepository::class,
+    ];
+
+    /**
      * Register any application services.
      */
     public function register(): void
     {
-        //
+        foreach ($this->repositories as $interface => $implementation) {
+            $this->app->bind($interface, $implementation);
+        }
     }
 
     /**
