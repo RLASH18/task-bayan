@@ -11,6 +11,14 @@ class TaskService
     ) {}
 
     /**
+     * Find a specific task by ID.
+     */
+    public function findTask(int $id)
+    {
+        return $this->taskRepo->find($id);
+    }
+
+    /**
      * List all tasks belonging to a specific customer.
      */
     public function listForCustomer(int $customerId)

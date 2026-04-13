@@ -15,6 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::livewire('/tasks', 'pages::customer.tasks.index')->name('tasks.index');
     Route::livewire('tasks/create', 'pages::customer.tasks.create')->name('tasks.create');
+    Route::livewire('tasks/{id}/applications', 'pages::customer.tasks.applications')->name('tasks.applications');
 });
 
 require __DIR__.'/settings.php';

@@ -97,11 +97,14 @@ new #[Title('My Tasks')] class extends Component {
                         <div
                             class="pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <span
-                                    class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 transition-colors group-hover:text-primary-500">
-                                    <flux:icon.users variant="mini" class="size-3.5" />
-                                    {{ $task->applications_count ?? 0 }} {{ __('APPS') }}
-                                </span>
+                                <flux:tooltip content="{{ __('See applications for this task') }}">
+                                    <a href="{{ route('tasks.applications', $task->id) }}" wire:navigate
+                                        class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 transition-colors hover:text-primary-600 group/link">
+                                        <flux:icon.users variant="mini"
+                                            class="size-3.5 group-hover/link:animate-pulse" />
+                                        {{ $task->applications_count ?? 0 }} {{ __('APPS') }}
+                                    </a>
+                                </flux:tooltip>
                                 <span
                                     class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 transition-colors group-hover:text-primary-500">
                                     <flux:icon.eye variant="mini" class="size-3.5" />
