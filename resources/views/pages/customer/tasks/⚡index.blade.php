@@ -39,7 +39,7 @@ new #[Title('My Tasks')] class extends Component {
                 <div class="flex-shrink-0 flex gap-4">
                     <flux:button variant="primary"
                         class="bg-secondary-500 hover:bg-secondary-600 border-none shadow-lg shadow-secondary-500/20 text-white px-8 py-4 rounded-2xl font-bold transition-all hover:scale-105"
-                        :href="route('tasks.create')" wire:navigate icon="plus">
+                        :href="route('customer.tasks.create')" wire:navigate icon="plus">
                         {{ __('Post New Task') }}
                     </flux:button>
                 </div>
@@ -98,7 +98,7 @@ new #[Title('My Tasks')] class extends Component {
                             class="pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <flux:tooltip content="{{ __('See applications for this task') }}">
-                                    <a href="{{ route('tasks.applications', $task->id) }}" wire:navigate
+                                    <a href="{{ route('customer.tasks.applications', $task->id) }}" wire:navigate
                                         class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 transition-colors hover:text-primary-600 group/link">
                                         <flux:icon.users variant="mini"
                                             class="size-3.5 group-hover/link:animate-pulse" />
@@ -132,7 +132,7 @@ new #[Title('My Tasks')] class extends Component {
                     </flux:subheading>
                     <flux:button variant="primary"
                         class="bg-primary-600 hover:bg-primary-700 text-white rounded-xl px-6 py-3 font-bold"
-                        :href="route('tasks.create')" wire:navigate>
+                        :href="route('customer.tasks.create')" wire:navigate>
                         {{ __('Get Started') }}
                     </flux:button>
                 </div>

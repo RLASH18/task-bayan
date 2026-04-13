@@ -54,7 +54,7 @@ new #[Title('Task Applications')] class extends Component {
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white shadow-2xl">
         <div class="p-8 md:p-12 relative z-10">
             <div class="flex items-center gap-2 mb-4">
-                <flux:button variant="ghost" icon="chevron-left" class="text-white/80 hover:text-white" :href="route('tasks.index')" wire:navigate />
+                <flux:button variant="ghost" icon="chevron-left" class="text-white/80 hover:text-white" :href="route('customer.tasks.index')" wire:navigate />
                 <span class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest text-white">
                     {{ __('Applicants') }}
                 </span>

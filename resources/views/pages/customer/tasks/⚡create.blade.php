@@ -22,7 +22,7 @@ new #[Title('Post a Task')] class extends Component {
 
         Flux::toast(variant: 'success', text: __('Task posted!'));
 
-        $this->redirect(route('tasks.index'), navigate: true);
+        $this->redirect(route('customer.tasks.index'), navigate: true);
     }
 
     #[Computed]
@@ -39,7 +39,7 @@ new #[Title('Post a Task')] class extends Component {
         <div class="p-10 md:p-14 relative z-10">
             <div class="max-w-2xl">
                 <nav class="flex items-center gap-2 mb-6 text-sm font-bold uppercase tracking-widest opacity-60">
-                    <a href="{{ route('tasks.index') }}" wire:navigate
+                    <a href="{{ route('customer.tasks.index') }}" wire:navigate
                         class="hover:text-secondary-400 transition-colors">{{ __('Tasks') }}</a>
                     <span>/</span>
                     <span class="text-white">{{ __('Create') }}</span>
@@ -110,7 +110,7 @@ new #[Title('Post a Task')] class extends Component {
             </div>
 
             <div class="pt-8 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-4">
-                <flux:button variant="ghost" :href="route('tasks.index')" wire:navigate
+                <flux:button variant="ghost" :href="route('customer.tasks.index')" wire:navigate
                     class="px-8 py-3 rounded-xl font-bold">
                     {{ __('Discard Changes') }}
                 </flux:button>
