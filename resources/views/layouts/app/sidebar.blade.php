@@ -16,9 +16,17 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="briefcase" :href="route('customer.tasks.index')" :current="request()->routeIs('customer.tasks.*')" wire:navigate>
-                        {{ __('Tasks') }}
-                    </flux:sidebar.item>
+                    @if (auth()->user()->user_type === \App\Enums\UserType::Customer)
+                        <flux:sidebar.item icon="briefcase" :href="route('customer.tasks.index')" :current="request()->routeIs('customer.tasks.*')" wire:navigate>
+                            {{ __('My Tasks') }}
+                        </flux:sidebar.item>
+                    @endif
+
+                    @if (auth()->user()->user_type === \App\Enums\UserType::Freelancer)
+                        <flux:sidebar.item icon="magnifying-glass" :href="route('freelancer.tasks.index')" :current="request()->routeIs('freelancer.tasks.*')" wire:navigate>
+                            {{ __('Browse Tasks') }}
+                        </flux:sidebar.item>
+                    @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

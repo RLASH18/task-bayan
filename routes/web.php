@@ -27,9 +27,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Freelancer Routes
-    Route::middleware('user.type:' . UserType::Freelancer->value)->name('freelancer.')->group(function () {
+    Route::middleware('user.type:' . UserType::Freelancer->value)
+        ->prefix('freelancer')
+        ->name('freelancer.')
+        ->group(function () {
+
         // Dashboard
-        Route::view('freelancer/dashboard', 'dashboard')->name('dashboard');
+        Route::view('dashboard', 'dashboard')->name('dashboard');
+
+        // Browse Tasks
+        Route::livewire('tasks', 'pages::freelancer.tasks.index')
+            ->name('tasks.index');
     });
 });
 
