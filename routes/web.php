@@ -13,9 +13,13 @@ Route::get('oauth/{provider}/callback', [SocialController::class, 'callback'])
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Customer Routes
-    Route::middleware('user.type:' . UserType::Customer->value)->name('customer.')->group(function () {
+    Route::middleware('user.type:' . UserType::Customer->value)
+        ->prefix('customer')
+        ->name('customer.')
+        ->group(function () {
+
         // Dashboard
-        Route::view('customer/dashboard', 'dashboard')->name('dashboard');
+        Route::view('dashboard', 'dashboard')->name('dashboard');
 
         // Tasks
         Route::livewire('tasks', 'pages::customer.tasks.index')
