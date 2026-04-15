@@ -11,7 +11,7 @@ class CategoryService
     ) {}
 
     /**
-     * Retrieve all active categories for customer selection.
+     * Retrieve all active categories.
      */
     public function getAllActive()
     {
