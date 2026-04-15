@@ -2,7 +2,7 @@
 
 use App\Livewire\Forms\Customer\TaskForm;
 use App\Services\Customer\TaskService;
-use App\Services\Customer\CategoryService;
+use App\Services\Shared\CategoryService;
 use Flux\Flux;
 use Livewire\Component;
 use Livewire\Attributes\Title;

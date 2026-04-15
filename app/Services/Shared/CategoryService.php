@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Customer;
+namespace App\Services\Shared;
 
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 

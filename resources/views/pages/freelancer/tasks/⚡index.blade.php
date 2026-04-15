@@ -1,7 +1,7 @@
 <?php
 
 use App\Services\Freelancer\TaskService;
-use App\Services\Customer\CategoryService;
+use App\Services\Shared\CategoryService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
