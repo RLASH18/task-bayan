@@ -2,12 +2,14 @@
 
 namespace App\Services\Freelancer;
 
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 
 class TaskService
 {
     public function __construct(
-        protected TaskRepositoryInterface $taskRepo
+        protected TaskRepositoryInterface $taskRepo,
+        protected TaskApplicationRepositoryInterface $taskAppRepo,
     ) {}
 
     /**
@@ -16,5 +18,28 @@ class TaskService
     public function browse(array $filters = [])
     {
         return $this->taskRepo->getBrowseTasks($filters);
+    }
+
+    /**
+     * Check if a freelancer can apply for a task.
+     */
+    public function canApply(int $taskId, int $freelancerId): bool
+    {
+        return ! $this->taskAppRepo->hasFreelancerApplied($taskId, $freelancerId);
+    }
+
+    /**
+     * Submit an application for a task.
+     */
+    public function submitApplication(int $taskId, int $freelancerId, array $data)
+    {
+        return $this->taskAppRepo->create([
+            'task_id' => $taskId,
+            'freelancer_id' => $freelancerId,
+            'proposed_amount' => $data['proposed_amount'],
+            'proposed_duration_days' => $data['proposed_duration_days'],
+            'cover_letter' => $data['cover_letter'],
+            'status' => 'pending',
+        ]);
     }
 }

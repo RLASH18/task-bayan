@@ -2,11 +2,13 @@
 
 use App\Services\Freelancer\TaskService;
 use App\Services\Shared\CategoryService;
+use App\Livewire\Forms\Freelancer\TaskApplicationForm;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Flux\Flux;
 
 new #[Title('Browse Tasks')] class extends Component {
     use WithPagination;
@@ -18,6 +20,10 @@ new #[Title('Browse Tasks')] class extends Component {
     public string $category = '';
 
     public ?int $selectedTaskId = null;
+
+    public TaskApplicationForm $form;
+
+    public bool $showApplyModal = false;
 
     /**
      * Initialize the component and auto-select the first task.
@@ -36,11 +42,51 @@ new #[Title('Browse Tasks')] class extends Component {
     }
 
     /**
+     * Open the application modal with task defaults.
+     */
+    public function startApplication()
+    {
+        if (! $this->selectedTask) {
+            return;
+        }
+
+        if (! app(TaskService::class)->canApply($this->selectedTask->id, auth()->id())) {
+            Flux::toast(variant: 'danger', text: __('You have already applied for this task.'));
+            return;
+        }
+
+        $this->form->proposed_amount = $this->selectedTask->budget_max;
+        $this->form->proposed_duration_days = $this->selectedTask->duration_days;
+        $this->showApplyModal = true;
+    }
+
+    /**
+     * Submit the freelancer proposal.
+     */
+    public function submit(TaskService $taskService): void
+    {
+        $this->validate();
+
+        $taskService->submitApplication(
+            $this->selectedTask->id,
+            auth()->id(),
+            $this->form->toArray()
+        );
+
+        $this->showApplyModal = false;
+
+        Flux::toast(variant: 'success', text: __('Application successfully submitted!'));
+
+        $this->form->resetForm();
+    }
+
+    /**
      * Auto-select the first available task from the current list.
      */
     protected function autoSelectFirstTask()
     {
         $firstTask = $this->tasks->first();
+
         if ($firstTask) {
             $this->selectedTaskId = $firstTask->id;
         }
@@ -66,7 +112,7 @@ new #[Title('Browse Tasks')] class extends Component {
     #[Computed]
     public function selectedTask()
     {
-        if (!$this->selectedTaskId) {
+        if (! $this->selectedTaskId) {
             return $this->tasks->first();
         }
 
@@ -231,10 +277,22 @@ new #[Title('Browse Tasks')] class extends Component {
                             </div>
 
                             <div class="flex items-center gap-4">
-                                <flux:button variant="primary"
-                                    class="bg-primary-600 hover:bg-primary-700 text-white font-black px-12 py-7 rounded-2xl shadow-xl shadow-primary-500/20 active:scale-95 transition-all text-sm uppercase tracking-widest">
-                                    {{ __('Apply for this Task') }}
-                                </flux:button>
+                                @php
+                                    $canApply = app(TaskService::class)->canApply(
+                                        $this->selectedTask->id,
+                                        auth()->id(),
+                                    );
+                                @endphp
+
+                                <div @class(['cursor-not-allowed' => !$canApply])>
+                                    <flux:button variant="primary" wire:click="startApplication" :disabled="!$canApply"
+                                        @class([
+                                            'bg-primary-600 hover:bg-primary-700 text-white font-black px-12 py-7 rounded-2xl shadow-xl shadow-primary-500/20 active:scale-95 transition-all text-sm uppercase tracking-widest disabled:opacity-50',
+                                            'pointer-events-none' => !$canApply
+                                        ])>
+                                        {{ $canApply ? __('Apply for this Task') : __('Application Submitted') }}
+                                    </flux:button>
+                                </div>
                                 <flux:button variant="ghost"
                                     class="rounded-2xl p-4 border-2 border-slate-100 hover:bg-slate-50 transition-colors">
                                     <flux:icon.bookmark class="size-6 text-slate-700" />
@@ -316,6 +374,32 @@ new #[Title('Browse Tasks')] class extends Component {
             @endif
         </div>
     </div>
+
+    {{-- Submission Modal --}}
+    <flux:modal wire:model="showApplyModal" class="md:w-[600px] space-y-6">
+        <div>
+            <flux:heading size="lg">{{ __('Submit Your Proposal') }}</flux:heading>
+            <flux:subheading>{{ __('For task:') }} {{ $this->selectedTask?->title }}</flux:subheading>
+        </div>
+
+        <form wire:submit="submit" class="space-y-6">
+            <div class="grid grid-cols-2 gap-4">
+                <flux:input wire:model="form.proposed_amount" :label="__('Your Bid Value (₱)')" type="number"
+                    step="0.01" />
+                <flux:input wire:model="form.proposed_duration_days" :label="__('Estimated Days')" type="number" />
+            </div>
+
+            <flux:textarea wire:model="form.cover_letter" :label="__('Cover Letter')"
+                :placeholder="__('Explain why you are the best fit for this project...')" rows="5" />
+
+            <div class="flex gap-2 justify-end">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                </flux:modal.close>
+                <flux:button type="submit" variant="primary">{{ __('Submit Application') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 </div>
 
 <style>

@@ -21,4 +21,12 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ->orderBy('created_at', 'desc')
             ->get();
     }
+
+    public function hasFreelancerApplied(int $taskId, int $freelancerId): bool
+    {
+        return $this->query()
+            ->where('task_id', $taskId)
+            ->where('freelancer_id', $freelancerId)
+            ->exists();
+    }
 }
