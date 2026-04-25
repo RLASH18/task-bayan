@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Contracts;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
@@ -15,4 +16,14 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
      * Check if a specific freelancer has already applied for a task.
      */
     public function hasFreelancerApplied(int $taskId, int $freelancerId): bool;
+
+    /**
+     * Get applications for a freelancer with pagination
+     */
+    public function getForFreelancer(int $freelancerId, ?string $status = null, int $perPage = 10): LengthAwarePaginator;
+
+    /**
+     * Withdraw an application
+     */
+    public function withdraw(int $id, int $freelancerId): bool;
 }

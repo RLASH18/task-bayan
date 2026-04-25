@@ -27,6 +27,12 @@
                             {{ __('Browse Tasks') }}
                         </flux:sidebar.item>
                     @endif
+
+                    @if (auth()->user()->user_type === \App\Enums\UserType::Freelancer)
+                        <flux:sidebar.item icon="document-text" :href="route('freelancer.applications.index')" :current="request()->routeIs('freelancer.applications.*')" wire:navigate>
+                            {{ __('My Applications') }}
+                        </flux:sidebar.item>
+                    @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

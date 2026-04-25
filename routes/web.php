@@ -42,6 +42,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Browse Tasks
         Route::livewire('tasks', 'pages::freelancer.tasks.index')
             ->name('tasks.index');
+
+        Route::livewire('applications', 'pages::freelancer.applications.index')
+            ->name('applications.index');
     });
 });
 

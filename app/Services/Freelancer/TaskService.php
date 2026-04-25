@@ -42,4 +42,20 @@ class TaskService
             'status' => 'pending',
         ]);
     }
+
+    /**
+     * Get applications for a freelancer with pagination
+     */
+    public function getApplications(int $freelancerId, ?string $status = null, int $perPage = 10)
+    {
+        return $this->taskAppRepo->getForFreelancer($freelancerId, $status, $perPage);
+    }
+
+    /**
+     * Withdraw an application
+     */
+    public function withdrawApplication(int $applicationId, int $freelancerId): bool
+    {
+        return $this->taskAppRepo->withdraw($applicationId, $freelancerId);
+    }
 }
