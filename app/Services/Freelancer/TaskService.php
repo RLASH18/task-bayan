@@ -59,4 +59,12 @@ class TaskService
     {
         return $this->taskAppRepo->withdraw($applicationId, $freelancerId);
     }
+
+    /**
+     * Get ongoing jobs for a freelancer.
+     */
+    public function getOngoingJobs(int $freelancerId, int $perPage = 10)
+    {
+        return $this->taskAppRepo->getActiveJobs($freelancerId, $perPage);
+    }
 }

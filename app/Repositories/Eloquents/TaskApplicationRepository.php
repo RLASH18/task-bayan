@@ -51,4 +51,14 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ->where('status', ApplicationStatus::Pending)
             ->update(['status' => ApplicationStatus::Withdrawn]) > 0;
     }
+
+    public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator
+    {
+        return $this->query()
+            ->where('freelancer_id', $freelancerId)
+            ->where('status', ApplicationStatus::Accepted)
+            ->with('task.customer')
+            ->latest()
+            ->paginate($perPage);
+    }
 }

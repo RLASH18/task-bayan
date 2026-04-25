@@ -26,4 +26,9 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
      * Withdraw an application
      */
     public function withdraw(int $id, int $freelancerId): bool;
+
+    /**
+     * Get active jobs for a freelancer
+     */
+    public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator;
 }
