@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquents;
 
+use App\Enums\ApplicationStatus;
 use App\Models\TaskApplication;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -18,7 +19,7 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
     {
         return $this->query()
             ->where('task_id', $taskId)
-            ->where('status', '!=', 'withdrawn')
+            ->where('status', '!=', ApplicationStatus::Withdrawn)
             ->with('freelancer')
             ->orderBy('created_at', 'desc')
             ->get();
@@ -36,7 +37,7 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
     {
         return $this->query()
             ->where('freelancer_id', $freelancerId)
-            ->when($status && strtolower($status) !== 'all', fn($q) => $q->where('status', strtolower($status)))
+            ->when($status && strtolower($status) !== 'all', fn($q) => $q->where('status', ApplicationStatus::from($status)))
             ->with('task')
             ->latest()
             ->paginate($perPage);
@@ -47,7 +48,7 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
         return $this->query()
             ->where('id', $id)
             ->where('freelancer_id', $freelancerId)
-            ->where('status', 'pending')
-            ->update(['status' => 'withdrawn']) > 0;
+            ->where('status', ApplicationStatus::Pending)
+            ->update(['status' => ApplicationStatus::Withdrawn]) > 0;
     }
 }

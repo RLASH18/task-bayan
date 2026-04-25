@@ -1,5 +1,6 @@
 <?php
-use App\Models\Task;
+
+use App\Enums\ApplicationStatus;
 use App\Services\Customer\TaskApplicationService;
 use App\Services\Customer\TaskService;
 use Flux\Flux;
@@ -36,16 +37,16 @@ new #[Title('Task Applications')] class extends Component {
 
     public function accept(int $id)
     {
-        app(TaskApplicationService::class)->updateStatus($id, 'accepted');
+        app(TaskApplicationService::class)->updateStatus($id, ApplicationStatus::Accepted);
 
-        Flux::toast(variant: 'success', message: __('Application accepted successfully!'));
+        Flux::toast(variant: 'success', text: __('Application accepted successfully!'));
     }
 
     public function reject(int $id)
     {
-        app(TaskApplicationService::class)->updateStatus($id, 'rejected');
+        app(TaskApplicationService::class)->updateStatus($id, ApplicationStatus::Rejected);
 
-        Flux::toast(variant: 'warning', message: __('Application rejected.'));
+        Flux::toast(variant: 'warning', text: __('Application rejected.'));
     }
 }; ?>
 
@@ -116,7 +117,7 @@ new #[Title('Task Applications')] class extends Component {
                         <div class="flex-grow space-y-4">
                             <div class="flex items-center justify-between">
                                 <flux:badge size="sm" class="bg-secondary-50 text-secondary-600 border-secondary-100 font-bold px-3 py-1 uppercase tracking-tighter text-[10px]">
-                                    {{ $application->status }}
+                                    {{ ucfirst($application->status->value) }}
                                 </flux:badge>
                                 <span class="text-slate-400 text-xs font-medium">{{ $application->created_at->diffForHumans() }}</span>
                             </div>

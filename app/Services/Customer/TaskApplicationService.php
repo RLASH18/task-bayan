@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Enums\ApplicationStatus;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 
 class TaskApplicationService
@@ -21,8 +22,8 @@ class TaskApplicationService
     /**
      * Update the status of a specific task application.
      */
-    public function updateStatus(int $applicationId, string $status)
+    public function updateStatus(int $applicationId, ApplicationStatus $status)
     {
-        return $this->taskAppRepo->update($applicationId, ['status' => $status]);
+        return $this->taskAppRepo->update($applicationId, ['status' => $status->value]);
     }
 }

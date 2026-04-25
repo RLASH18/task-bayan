@@ -2,6 +2,7 @@
 
 namespace App\Services\Freelancer;
 
+use App\Enums\ApplicationStatus;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 
@@ -39,7 +40,7 @@ class TaskService
             'proposed_amount' => $data['proposed_amount'],
             'proposed_duration_days' => $data['proposed_duration_days'],
             'cover_letter' => $data['cover_letter'],
-            'status' => 'pending',
+            'status' => ApplicationStatus::Pending,
         ]);
     }
 

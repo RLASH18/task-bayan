@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ApplicationStatus;
 use App\Services\Freelancer\TaskService;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
@@ -141,19 +142,19 @@ new #[Title('My Applications')] class extends Component {
                             <td class="py-4 px-6">
                                 <flux:badge size="sm" @class([
                                     'font-black uppercase tracking-widest text-[9px] px-3 py-1',
-                                    'bg-amber-100 text-amber-700' => $app->status === 'pending',
-                                    'bg-emerald-100 text-emerald-700' => $app->status === 'accepted',
-                                    'bg-red-100 text-red-700' => $app->status === 'rejected',
-                                    'bg-slate-100 text-slate-500' => $app->status === 'withdrawn',
+                                    'bg-amber-100 text-amber-700' => $app->status === ApplicationStatus::Pending,
+                                    'bg-emerald-100 text-emerald-700' => $app->status === ApplicationStatus::Accepted,
+                                    'bg-red-100 text-red-700' => $app->status === ApplicationStatus::Rejected,
+                                    'bg-slate-100 text-slate-500' => $app->status === ApplicationStatus::Withdrawn,
                                 ])>
-                                    {{ $app->status }}
+                                    {{ ucfirst($app->status->value) }}
                                 </flux:badge>
                             </td>
                             <td class="py-4 px-6 text-right">
                                 <flux:dropdown position="bottom-end">
                                     <flux:button variant="ghost" size="sm" icon="ellipsis-vertical" class="text-slate-400" />
                                     <flux:menu>
-                                        @if ($app->status === 'pending')
+                                        @if ($app->status === ApplicationStatus::Pending)
                                             <flux:menu.item
                                                 wire:click="confirmWithdraw({{ $app->id }})"
                                                 icon="x-mark"
