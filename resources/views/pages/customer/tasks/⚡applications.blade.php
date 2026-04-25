@@ -103,14 +103,16 @@ new #[Title('Task Applications')] class extends Component {
                                 </div>
                             </div>
 
-                            <div class="flex flex-col gap-2">
-                                <flux:button variant="primary" class="bg-primary-600 hover:bg-primary-700 text-white font-bold w-full rounded-xl" wire:click="accept({{ $application->id }})" icon="check" wire:confirm="Are you sure you want to hire this freelancer?">
-                                    {{ __('Accept') }}
-                                </flux:button>
-                                <flux:button variant="ghost" class="text-slate-400 hover:text-red-500 w-full" wire:click="reject({{ $application->id }})" icon="x-mark">
-                                    {{ __('Decline') }}
-                                </flux:button>
-                            </div>
+                            @if ($application->status === ApplicationStatus::Pending)
+                                <div class="flex flex-col gap-2">
+                                    <flux:button variant="primary" class="bg-primary-600 hover:bg-primary-700 text-white font-bold w-full rounded-xl" wire:click="accept({{ $application->id }})" icon="check" wire:confirm="Are you sure you want to hire this freelancer?">
+                                        {{ __('Accept') }}
+                                    </flux:button>
+                                    <flux:button variant="ghost" class="text-slate-400 hover:text-red-500 w-full" wire:click="reject({{ $application->id }})" icon="x-mark">
+                                        {{ __('Decline') }}
+                                    </flux:button>
+                                </div>
+                            @endif
                         </div>
 
                         {{-- Proposal Content --}}

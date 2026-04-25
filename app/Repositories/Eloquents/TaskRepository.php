@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquents;
 
+use App\Enums\ApplicationStatus;
 use App\Models\Task;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -19,6 +20,9 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         return $this->query()
             ->where('customer_id', $customerId)
             ->with('category')
+            ->withCount(['applications' => function ($query) {
+                $query->where('status', '!=', ApplicationStatus::Withdrawn);
+            }])
             ->latest()
             ->get();
     }
