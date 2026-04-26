@@ -67,4 +67,22 @@ class TaskService
     {
         return $this->taskAppRepo->getActiveJobs($freelancerId, $perPage);
     }
+
+    /**
+     * Mark job as complete.
+     */
+    public function markJobComplete(int $applicationId, int $freelancerId, string $note): bool
+    {
+        // Example logic. Add repo method to handle status change.
+        return $this->taskAppRepo->markComplete($applicationId, $freelancerId, $note);
+    }
+
+    /**
+     * Request deadline extension.
+     */
+    public function requestJobExtension(int $applicationId, int $freelancerId, int $days, string $reason): bool
+    {
+        // Example logic. Add repo method.
+        return $this->taskAppRepo->requestExtension($applicationId, $freelancerId, $days, $reason);
+    }
 }

@@ -19,6 +19,9 @@ return new class extends Migration
             $table->integer('proposed_duration_days');
             $table->text('cover_letter');
             $table->string('status', 20)->default('pending');
+            $table->text('completion_note')->nullable();
+            $table->integer('extension_days')->nullable();
+            $table->text('extension_reason')->nullable();
             $table->timestamps();
             $table->unique(['task_id', 'freelancer_id']);
         });

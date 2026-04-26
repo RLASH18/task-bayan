@@ -4,11 +4,25 @@ use App\Services\Freelancer\TaskService;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 new #[Title('My Jobs')] class extends Component {
     use WithPagination;
+
+    public bool $showCompleteModal = false;
+    public bool $showExtensionModal = false;
+    public ?int $selectedJobId = null;
+
+    #[Validate('required|min:10')]
+    public string $completionNote = '';
+
+    #[Validate('required|integer|min:1')]
+    public int $extensionDays = 1;
+
+    #[Validate('required|min:10')]
+    public string $extensionReason = '';
 
     #[Computed]
     public function jobs()
@@ -16,13 +30,52 @@ new #[Title('My Jobs')] class extends Component {
         return app(TaskService::class)->getOngoingJobs(auth()->id());
     }
 
-    public function markComplete(int $taskId)
+    public function openCompleteModal(int $jobId): void
     {
+        $this->resetErrorBag();
+        $this->selectedJobId = $jobId;
+        $this->completionNote = '';
+        $this->showCompleteModal = true;
+    }
+
+    public function openExtensionModal(int $jobId): void
+    {
+        $this->resetErrorBag();
+        $this->selectedJobId = $jobId;
+        $this->extensionDays = 1;
+        $this->extensionReason = '';
+        $this->showExtensionModal = true;
+    }
+
+    public function executeComplete(TaskService $taskService): void
+    {
+        $this->validateOnly('completionNote');
+
+        $taskService->markJobComplete(
+            $this->selectedJobId,
+            auth()->id(),
+            $this->completionNote
+        );
+
+        $this->showCompleteModal = false;
+
         Flux::toast(variant: 'success', text: __('Completion request sent to customer.'));
     }
 
-    public function requestExtension(int $taskId)
+    public function executeExtension(TaskService $taskService): void
     {
+        $this->validateOnly('extensionDays');
+        $this->validateOnly('extensionReason');
+
+        $taskService->requestJobExtension(
+            $this->selectedJobId,
+            auth()->id(),
+            $this->extensionDays,
+            $this->extensionReason
+        );
+
+        $this->showExtensionModal = false;
+
         Flux::toast(variant: 'info', text: __('Extension request sent.'));
     }
 }; ?>
@@ -124,33 +177,17 @@ new #[Title('My Jobs')] class extends Component {
                         </div>
                     </div>
 
-                    {{-- Deliverables Placeholder --}}
-                    <div class="pt-2">
-                        <h4 class="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-white mb-3">
-                            {{ __('Deliverables') }}</h4>
-                        <div
-                            class="p-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl flex flex-col items-center justify-center bg-white dark:bg-slate-900/50 hover:bg-slate-50 transition-colors cursor-pointer group/upload">
-                            <div
-                                class="p-3 bg-primary-50 text-primary-500 rounded-full mb-3 group-hover/upload:scale-110 transition-transform">
-                                <flux:icon.arrow-up-tray class="size-6" />
-                            </div>
-                            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">
-                                {{ __('Upload files to submit your work') }}</p>
-                            <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase mt-1">
-                                {{ __('Max size 20MB') }}</p>
-                        </div>
-                    </div>
-
                     {{-- Actions --}}
                     <div
                         class="flex items-center gap-3 justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
+                        {{-- Change buttons --}}
                         <flux:button variant="ghost" class="text-slate-500 hover:text-slate-800"
-                            wire:click="requestExtension({{ $job->task->id }})">
+                            wire:click="openExtensionModal({{ $job->id }})">
                             {{ __('Request Extension') }}
                         </flux:button>
                         <flux:button variant="primary"
                             class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-6 rounded-xl shadow-lg shadow-primary-600/20"
-                            wire:click="markComplete({{ $job->task->id }})" icon="check-circle">
+                            wire:click="openCompleteModal({{ $job->id }})" icon="check-circle">
                             {{ __('Mark as Complete') }}
                         </flux:button>
                     </div>
@@ -177,4 +214,7 @@ new #[Title('My Jobs')] class extends Component {
             {{ $this->jobs->links() }}
         </div>
     </div>
+
+    @include('pages.freelancer.jobs.partials.complete-modal')
+    @include('pages.freelancer.jobs.partials.extension-modal')
 </div>

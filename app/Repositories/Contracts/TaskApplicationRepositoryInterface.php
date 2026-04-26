@@ -31,4 +31,8 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
      * Get active jobs for a freelancer
      */
     public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator;
+
+    public function markComplete(int $id, int $freelancerId, string $note): bool;
+
+    public function requestExtension(int $id, int $freelancerId, int $days, string $reason): bool;
 }
