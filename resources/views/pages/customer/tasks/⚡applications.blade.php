@@ -131,9 +131,7 @@ new #[Title('Task Applications')] class extends Component {
                                 <h5 class="text-xs font-bold text-primary-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">
                                     {{ __('Cover Letter') }}
                                 </h5>
-                                <p class="text-slate-600 leading-relaxed italic whitespace-pre-wrap">
-                                    "{{ $application->cover_letter }}"
-                                </p>
+                                <p class="text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{{ trim($application->cover_letter) }}"</p>
                             </div>
                         </div>
                     </div>

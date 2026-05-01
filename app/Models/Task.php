@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['customer_id', 'category_id', 'title', 'description', 'budget_min', 'budget_max', 'duration_days', 'deadline', 'location'])]
+#[Fillable(['customer_id', 'category_id', 'title', 'description', 'budget_min', 'budget_max', 'duration_days', 'deadline', 'location', 'status'])]
 class Task extends Model
 {
     protected function casts(): array
