@@ -7,7 +7,7 @@ Route::middleware('user.type:'.UserType::Customer->value)->prefix('customer')->n
     ->group(function () {
 
         // Dashboard
-        Route::view('dashboard', 'dashboard')->name('dashboard');
+        Route::livewire('dashboard', 'pages::customer.dashboard')->name('dashboard');
 
         // Tasks
         Route::livewire('tasks', 'pages::customer.tasks.index')->name('tasks.index');

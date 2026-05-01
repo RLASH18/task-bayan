@@ -44,4 +44,26 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
 
         return $query->latest()->paginate(10);
     }
+
+    public function getDashboardStats(int $customerId): array
+    {
+        $tasks = $this->query()
+            ->where('customer_id', $customerId)
+            ->withCount([
+                'applications as total_applications',
+                'applications as active_applications' => fn ($q) => $q->where('status', '!=', ApplicationStatus::Withdrawn),
+            ])
+            ->get();
+
+        $activeTasks = $tasks->whereIn('status', ['open', 'in_progress'])->count();
+        $completedTasks = $tasks->where('status', 'completed')->count();
+        $totalApps = $tasks->sum('total_applications');
+
+        return [
+            'active_tasks' => $activeTasks,
+            'total_applications' => $totalApps,
+            'completed_tasks' => $completedTasks,
+            'total_spent' => 0, // Phase 2: payment integration
+        ];
+    }
 }

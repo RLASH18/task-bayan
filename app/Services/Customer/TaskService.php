@@ -11,7 +11,7 @@ class TaskService
     ) {}
 
     /**
-     * Find a specific task by ID.
+     * Find a specific task by its ID.
      */
     public function findTask(int $id)
     {
@@ -32,5 +32,13 @@ class TaskService
     public function createTask(array $data)
     {
         return $this->taskRepo->create($data);
+    }
+
+    /**
+     * Get aggregated dashboard stats for a customer.
+     */
+    public function dashboardStats(int $customerId): array
+    {
+        return $this->taskRepo->getDashboardStats($customerId);
     }
 }

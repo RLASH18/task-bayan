@@ -85,4 +85,15 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
                 'extension_reason' => $reason
             ]) > 0;
     }
+
+    public function getRecentForCustomer(int $customerId, int $limit = 5): Collection
+    {
+        return $this->query()
+            ->whereHas('task', fn ($q) => $q->where('customer_id', $customerId))
+            ->with(['task:id,title,budget_min,budget_max', 'freelancer:id,name'])
+            ->where('status', '!=', ApplicationStatus::Withdrawn)
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
 }

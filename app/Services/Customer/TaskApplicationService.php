@@ -12,7 +12,7 @@ class TaskApplicationService
     ) {}
 
     /**
-     * List all applications for a given task.
+     * List all non-withdrawn applications for a given task.
      */
     public function listForTask(int $taskId)
     {
@@ -25,5 +25,13 @@ class TaskApplicationService
     public function updateStatus(int $applicationId, ApplicationStatus $status)
     {
         return $this->taskAppRepo->update($applicationId, ['status' => $status->value]);
+    }
+
+    /**
+     * Get the most recent applications across all tasks owned by a customer.
+     */
+    public function recentForCustomer(int $customerId, int $limit = 5)
+    {
+        return $this->taskAppRepo->getRecentForCustomer($customerId, $limit);
     }
 }

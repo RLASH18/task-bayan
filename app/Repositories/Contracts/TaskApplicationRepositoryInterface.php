@@ -8,31 +8,42 @@ use Illuminate\Database\Eloquent\Collection;
 interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
 {
     /**
-     * Get all applications for a specific task.
+     * Get all non-withdrawn applications for a specific task.
      */
     public function getForTask(int $taskId): Collection;
 
     /**
-     * Check if a specific freelancer has already applied for a task.
+     * Check if a specific freelancer has already applied to a task.
      */
     public function hasFreelancerApplied(int $taskId, int $freelancerId): bool;
 
     /**
-     * Get applications for a freelancer with pagination
+     * Get paginated applications submitted by a specific freelancer, optionally filtered by status.
      */
     public function getForFreelancer(int $freelancerId, ?string $status = null, int $perPage = 10): LengthAwarePaginator;
 
     /**
-     * Withdraw an application
+     * Withdraw a pending application submitted by a specific freelancer.
      */
     public function withdraw(int $id, int $freelancerId): bool;
 
     /**
-     * Get active jobs for a freelancer
+     * Get paginated accepted (active) jobs for a specific freelancer.
      */
     public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator;
 
+    /**
+     * Mark an accepted job as completed with a completion note.
+     */
     public function markComplete(int $id, int $freelancerId, string $note): bool;
 
+    /**
+     * Request a deadline extension for an active job.
+     */
     public function requestExtension(int $id, int $freelancerId, int $days, string $reason): bool;
+
+    /**
+     * Get the most recent non-withdrawn applications across all tasks owned by a customer.
+     */
+    public function getRecentForCustomer(int $customerId, int $limit = 5): Collection;
 }
