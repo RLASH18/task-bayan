@@ -95,4 +95,21 @@ class TaskService
         // Example logic. Add repo method.
         return $this->taskAppRepo->requestExtension($applicationId, $freelancerId, $days, $reason);
     }
+
+    /**
+     * Get aggregated stats for the freelancer dashboard.
+     */
+    public function dashboardStats(int $freelancerId): array
+    {
+        return $this->taskAppRepo->getDashboardStats($freelancerId);
+    }
+
+    /**
+     * Get recent applications for the freelancer dashboard.
+     */
+    public function recentApplications(int $freelancerId, int $limit = 5)
+    {
+        return $this->taskAppRepo->getRecentForFreelancer($freelancerId, $limit);
+    }
+
 }

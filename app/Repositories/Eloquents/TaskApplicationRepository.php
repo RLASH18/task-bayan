@@ -96,4 +96,38 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ->limit($limit)
             ->get();
     }
+
+    public function getDashboardStats(int $freelancerId): array
+    {
+        $applications = $this->query()
+            ->where('freelancer_id', $freelancerId)
+            ->get();
+
+        $activeApps = $applications->where('status', ApplicationStatus::Pending)->count();
+        $ongoingTasks = $applications->where('status', ApplicationStatus::Accepted)->count();
+        $completed = $applications->where('status', ApplicationStatus::Completed)->count();
+        $totalEarned = $applications->where('status', ApplicationStatus::Completed)->sum('proposed_amount');
+
+        // Success Rate: (Completed / (Completed + Rejected)) * 100
+        $finishedApps = $applications->whereIn('status', [ApplicationStatus::Completed, ApplicationStatus::Rejected])->count();
+        $successRate = $finishedApps > 0 ? round(($completed / $finishedApps) * 100) : 0;
+
+        return [
+            'active_applications' => $activeApps,
+            'ongoing_tasks' => $ongoingTasks,
+            'total_earnings' => $totalEarned,
+            'success_rate' => $successRate,
+            'profile_completion' => 85 // Phase 2: Calculate based on user profile fields
+        ];
+    }
+
+    public function getRecentForFreelancer(int $freelancerId, int $limit = 5): Collection
+    {
+        return $this->query()
+            ->where('freelancer_id', $freelancerId)
+            ->with(['task:id,title,budget_min,budget_max,customer_id', 'task.customer:id,name'])
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
 }

@@ -7,7 +7,7 @@ Route::middleware('user.type:'.UserType::Freelancer->value)->prefix('freelancer'
     ->group(function () {
 
         // Dashboard
-        Route::view('dashboard', 'dashboard')->name('dashboard');
+        Route::livewire('dashboard', 'pages::freelancer.dashboard')->name('dashboard');
 
         // Browse Tasks
         Route::livewire('tasks', 'pages::freelancer.tasks.index')->name('tasks.index');
