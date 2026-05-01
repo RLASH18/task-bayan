@@ -128,7 +128,7 @@ new #[Title('Browse Tasks')] class extends Component {
 }; ?>
 
 <div class="space-y-10 min-h-screen">
-    {{-- Hero Hub Header (Aligned with Customer Pattern) --}}
+    {{-- Hero Hub Header --}}
     <section
         class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white shadow-2xl">
         <div class="p-8 md:p-12 relative z-10">
