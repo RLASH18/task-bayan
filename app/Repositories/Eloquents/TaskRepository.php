@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquents;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -55,8 +56,8 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
             ])
             ->get();
 
-        $activeTasks = $tasks->whereIn('status', ['open', 'in_progress'])->count();
-        $completedTasks = $tasks->where('status', 'completed')->count();
+        $activeTasks = $tasks->whereIn('status', [TaskStatus::Open, TaskStatus::InProgress])->count();
+        $completedTasks = $tasks->where('status', TaskStatus::Completed)->count();
         $totalApps = $tasks->sum('total_applications');
 
         return [

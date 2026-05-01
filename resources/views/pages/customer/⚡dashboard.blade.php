@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ApplicationStatus;
+use App\Enums\TaskStatus;
 use App\Services\Customer\TaskApplicationService;
 use App\Services\Customer\TaskService;
 use Livewire\Attributes\Computed;
@@ -19,7 +20,7 @@ new #[Title('My Dashboard')] class extends Component {
     {
         return app(TaskService::class)
             ->listForCustomer(auth()->id())
-            ->whereIn('status', ['open', 'in_progress'])
+            ->whereIn('status', [TaskStatus::Open, TaskStatus::InProgress])
             ->take(4);
     }
 

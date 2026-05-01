@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\TaskStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->integer('duration_days');
             $table->timestamp('deadline')->nullable();
             $table->string('location')->nullable();
-            $table->string('status')->default('open');
+            $table->string('status')->default(TaskStatus::Open);
             $table->timestamps();
         });
     }
