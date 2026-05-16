@@ -2,31 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Browse Tasks - {{ config('app.name', 'TaskBayan') }}</title>
-    <link rel="icon" href="{{ asset('img/task-bayan.ico') }}" type="image/x-icon">
-
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600,700,800,900|plus-jakarta-sans:600,700,800"
-        rel="stylesheet" />
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-    </style>
+    @include('partials.public-head', ['title' => 'Browse Tasks'])
 </head>
 
 <body
