@@ -4,6 +4,9 @@ use App\Http\Controllers\Auth\SocialController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::view('/tasks', 'pages.tasks.index')->name('tasks.index');
+Route::view('/tasks/{slug}', 'pages.tasks.show')->name('tasks.show');
+Route::view('/how-it-works', 'pages.how-it-works')->name('how-it-works');
 
 Route::get('oauth/redirect/{provider}', [SocialController::class, 'redirect'])->name('oauth.redirect');
 Route::get('oauth/{provider}/callback', [SocialController::class, 'callback'])->name('oauth.callback');
