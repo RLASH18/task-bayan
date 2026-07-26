@@ -28,4 +28,20 @@ class TaskController extends Controller
 
         return view('pages.tasks.index', compact('tasks', 'categories', 'filters'));
     }
+
+    /**
+     * Display a specific task details page.
+     */
+    public function show(int|string $id): View
+    {
+        $task = $this->taskRepo->find((int) $id);
+
+        if (! $task) {
+            abort(404);
+        }
+
+        $task->load(['category', 'customer']);
+
+        return view('pages.tasks.show', compact('task'));
+    }
 }

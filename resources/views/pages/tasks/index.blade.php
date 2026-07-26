@@ -204,7 +204,7 @@
 
                 <div class="space-y-4">
                     @forelse ($tasks as $task)
-                        <a href="{{ auth()->check() ? route('freelancer.tasks.index', ['selectedTaskId' => $task->id]) : route('login') }}"
+                        <a href="{{ route('tasks.show', $task->id) }}"
                             class="block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 hover:border-primary-500 dark:hover:border-primary-500 transition-colors group shadow-sm">
                             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                 <div class="flex-1">

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
-Route::view('/tasks/{slug}', 'pages.tasks.show')->name('tasks.show');
+Route::get('/tasks/{id}', [TaskController::class, 'show'])->name('tasks.show');
 Route::view('/how-it-works', 'pages.how-it-works')->name('how-it-works');
 
 Route::get('oauth/redirect/{provider}', [SocialController::class, 'redirect'])->name('oauth.redirect');
