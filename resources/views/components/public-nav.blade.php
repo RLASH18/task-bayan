@@ -11,24 +11,48 @@
 
         <!-- Right: Links & Auth -->
         <div class="flex items-center gap-6">
-            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
-                <a href="/tasks"
-                    class="{{ request()->is('tasks*') ? 'text-primary-600 dark:text-primary-400' : 'hover:text-primary-600 dark:hover:text-primary-400' }} transition-colors relative group">
-                    Browse Tasks
+            <div class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+                <a href="/#why-us"
+                    class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors relative group">
+                    Why Us
                     <span
-                        class="absolute -bottom-1 left-0 {{ request()->is('tasks*') ? 'w-full' : 'w-0 group-hover:w-full' }} h-0.5 bg-primary-500 transition-all duration-300"></span>
+                        class="absolute -bottom-1 left-0 w-0 group-hover:w-full h-0.5 bg-primary-500 transition-all duration-300"></span>
+                </a>
+                <a href="/#categories"
+                    class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors relative group">
+                    Categories
+                    <span
+                        class="absolute -bottom-1 left-0 w-0 group-hover:w-full h-0.5 bg-primary-500 transition-all duration-300"></span>
+                </a>
+                <a href="/#testimonials"
+                    class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors relative group">
+                    Testimonials
+                    <span
+                        class="absolute -bottom-1 left-0 w-0 group-hover:w-full h-0.5 bg-primary-500 transition-all duration-300"></span>
+                </a>
+                <a href="/#faq"
+                    class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors relative group">
+                    FAQ
+                    <span
+                        class="absolute -bottom-1 left-0 w-0 group-hover:w-full h-0.5 bg-primary-500 transition-all duration-300"></span>
                 </a>
                 <a href="/how-it-works"
-                    class="{{ request()->is('how-it-works*') ? 'text-primary-600 dark:text-primary-400' : 'hover:text-primary-600 dark:hover:text-primary-400' }} transition-colors relative group">
+                    class="{{ request()->is('how-it-works*') ? 'text-primary-600 dark:text-primary-400 font-bold' : 'hover:text-primary-600 dark:hover:text-primary-400' }} transition-colors relative group">
                     How it Works
                     <span
                         class="absolute -bottom-1 left-0 {{ request()->is('how-it-works*') ? 'w-full' : 'w-0 group-hover:w-full' }} h-0.5 bg-primary-500 transition-all duration-300"></span>
+                </a>
+                <a href="/tasks"
+                    class="{{ request()->is('tasks*') ? 'text-primary-600 dark:text-primary-400 font-bold' : 'hover:text-primary-600 dark:hover:text-primary-400' }} transition-colors relative group">
+                    Browse Tasks
+                    <span
+                        class="absolute -bottom-1 left-0 {{ request()->is('tasks*') ? 'w-full' : 'w-0 group-hover:w-full' }} h-0.5 bg-primary-500 transition-all duration-300"></span>
                 </a>
             </div>
 
             @if (Route::has('login'))
                 <!-- Divider -->
-                <div class="hidden md:block w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <div class="hidden lg:block w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
 
                 <div class="flex items-center gap-4">
                     @auth
