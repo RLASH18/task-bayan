@@ -31,6 +31,7 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
     public function getBrowseTasks(array $filters = []): LengthAwarePaginator
     {
         $query = $this->query()
+            ->where('status', TaskStatus::Open)
             ->with(['category', 'customer']);
 
         if (! empty($filters['search'])) {

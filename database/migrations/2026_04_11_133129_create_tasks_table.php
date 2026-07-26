@@ -23,7 +23,7 @@ return new class extends Migration
             $table->integer('duration_days');
             $table->timestamp('deadline')->nullable();
             $table->string('location')->nullable();
-            $table->string('status')->default(TaskStatus::Open);
+            $table->string('status')->default(TaskStatus::Pending->value);
             $table->timestamps();
         });
     }

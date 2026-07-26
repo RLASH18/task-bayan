@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\TaskStatus;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -71,10 +72,33 @@ new #[Title('My Tasks')] class extends Component {
                     <div class="flex flex-col h-full space-y-4">
                         <div class="flex justify-between items-start">
                             <div class="space-y-2">
-                                <flux:badge size="sm"
-                                    class="bg-primary-50 text-primary-700 border-primary-100 font-bold uppercase tracking-tighter text-[10px]">
-                                    {{ $task->category->name }}
-                                </flux:badge>
+                                <div class="flex items-center gap-2">
+                                    <flux:badge size="sm"
+                                        class="bg-primary-50 text-primary-700 border-primary-100 font-bold uppercase tracking-tighter text-[10px]">
+                                        {{ $task->category->name }}
+                                    </flux:badge>
+
+                                    {{-- AI Moderation Status Badge --}}
+                                    @if ($task->status === TaskStatus::Pending || $task->ai_moderation_status === 'pending')
+                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                            {{ __('AI Moderation') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::Rejected || $task->ai_moderation_status === 'rejected')
+                                        <span class="px-2 py-0.5 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold text-[10px] rounded-md uppercase tracking-wider" title="{{ $task->rejection_reason }}">
+                                            {{ __('Rejected') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::Open)
+                                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
+                                            {{ __('Open') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::InProgress)
+                                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
+                                            {{ __('In Progress') }}
+                                        </span>
+                                    @endif
+                                </div>
+
                                 <flux:heading level="3"
                                     class="text-lg font-bold group-hover:text-primary-600 transition-colors">
                                     {{ $task->title }}
@@ -92,6 +116,12 @@ new #[Title('My Tasks')] class extends Component {
                         <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed h-10">
                             {{ $task->description }}
                         </p>
+
+                        @if ($task->status === TaskStatus::Rejected && $task->rejection_reason)
+                            <div class="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 rounded-xl text-xs text-red-700 dark:text-red-300">
+                                <strong>{{ __('Rejection Reason:') }}</strong> {{ $task->rejection_reason }}
+                            </div>
+                        @endif
 
                         <div
                             class="pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">

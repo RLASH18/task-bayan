@@ -1,26 +1,30 @@
 <?php
 
+use App\Jobs\ModerateTaskWithAiJob;
 use App\Livewire\Forms\Customer\TaskForm;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Flux\Flux;
-use Livewire\Component;
-use Livewire\Attributes\Title;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
+use Livewire\Component;
 
 new #[Title('Post a Task')] class extends Component {
     public TaskForm $form;
 
     /**
-     * Save the new task and notify the customer.
+     * Save the new task, queue AI moderation, and notify the customer.
      */
     public function save(TaskRepositoryInterface $taskRepo): void
     {
         $this->validate();
 
-        $taskRepo->create($this->form->toArray());
+        $task = $taskRepo->create($this->form->toArray());
 
-        Flux::toast(variant: 'success', text: __('Task posted!'));
+        // Dispatch background job for AI content moderation
+        ModerateTaskWithAiJob::dispatch($task);
+
+        Flux::toast(variant: 'success', text: __('Task submitted! It is under AI moderation and will be published shortly.'));
 
         $this->redirect(route('customer.tasks.index'), navigate: true);
     }

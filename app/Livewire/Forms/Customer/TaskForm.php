@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Forms\Customer;
 
+use App\Enums\TaskStatus;
 use Livewire\Attributes\Validate;
 use Livewire\Form;
 
@@ -43,6 +44,8 @@ class TaskForm extends Form
             'duration_days' => $this->duration_days,
             'deadline' => $this->deadline,
             'location' => $this->location,
+            'status' => TaskStatus::Pending->value,
+            'ai_moderation_status' => 'pending',
         ];
     }
 }

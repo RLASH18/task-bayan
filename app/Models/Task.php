@@ -19,7 +19,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'duration_days',
     'deadline',
     'location',
-    'status'
+    'status',
+    'ai_moderation_status',
+    'ai_moderation_notes',
+    'rejection_reason',
 ])]
 class Task extends Model
 {
