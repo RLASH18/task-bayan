@@ -2,8 +2,8 @@
 
 use App\Enums\ApplicationStatus;
 use App\Enums\TaskStatus;
-use App\Services\Customer\TaskApplicationService;
-use App\Services\Customer\TaskService;
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
+use App\Repositories\Contracts\TaskRepositoryInterface;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -12,14 +12,14 @@ new #[Title('My Dashboard')] class extends Component {
     #[Computed]
     public function stats(): array
     {
-        return app(TaskService::class)->dashboardStats(auth()->id());
+        return app(TaskRepositoryInterface::class)->getDashboardStats(auth()->id());
     }
 
     #[Computed]
     public function activeTasks()
     {
-        return app(TaskService::class)
-            ->listForCustomer(auth()->id())
+        return app(TaskRepositoryInterface::class)
+            ->getForCustomer(auth()->id())
             ->whereIn('status', [TaskStatus::Open, TaskStatus::InProgress])
             ->take(4);
     }
@@ -27,7 +27,7 @@ new #[Title('My Dashboard')] class extends Component {
     #[Computed]
     public function recentApplications()
     {
-        return app(TaskApplicationService::class)->recentForCustomer(auth()->id(), 5);
+        return app(TaskApplicationRepositoryInterface::class)->getRecentForCustomer(auth()->id(), 5);
     }
 }; ?>
 

@@ -1,7 +1,6 @@
 <?php
 
 use App\Repositories\Contracts\TaskRepositoryInterface;
-use App\Services\Customer\TaskService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -10,7 +9,7 @@ new #[Title('My Tasks')] class extends Component {
     #[Computed]
     public function tasks()
     {
-        return app(TaskService::class)->listForCustomer(auth()->id());
+        return app(TaskRepositoryInterface::class)->getForCustomer(auth()->id());
     }
 }; ?>
 

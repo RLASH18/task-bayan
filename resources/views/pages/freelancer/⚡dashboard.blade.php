@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\ApplicationStatus;
-use App\Services\Freelancer\TaskService;
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -10,13 +10,13 @@ new #[Title('My Dashboard')] class extends Component {
     #[Computed]
     public function stats(): array
     {
-        return app(TaskService::class)->dashboardStats(auth()->id());
+        return app(TaskApplicationRepositoryInterface::class)->getDashboardStats(auth()->id());
     }
 
     #[Computed]
     public function recentApplications()
     {
-        return app(TaskService::class)->recentApplications(auth()->id(), 5);
+        return app(TaskApplicationRepositoryInterface::class)->getRecentForFreelancer(auth()->id(), 5);
     }
 }; ?>
 

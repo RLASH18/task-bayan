@@ -1,8 +1,8 @@
 <?php
 
 use App\Enums\ApplicationStatus;
-use App\Services\Customer\TaskApplicationService;
-use App\Services\Customer\TaskService;
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
+use App\Repositories\Contracts\TaskRepositoryInterface;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -16,7 +16,7 @@ new #[Title('Task Applications')] class extends Component {
         $this->taskId = $id;
 
         // Ensure user owns this task
-        $task = app(TaskService::class)->findTask($id);
+        $task = app(TaskRepositoryInterface::class)->find($id);
 
         if (! $task || $task->customer_id !== auth()->id()) {
             abort(403);
@@ -26,25 +26,25 @@ new #[Title('Task Applications')] class extends Component {
     #[Computed]
     public function task()
     {
-        return app(TaskService::class)->findTask($this->taskId);
+        return app(TaskRepositoryInterface::class)->find($this->taskId);
     }
 
     #[Computed]
     public function applications()
     {
-        return app(TaskApplicationService::class)->listForTask($this->taskId);
+        return app(TaskApplicationRepositoryInterface::class)->getForTask($this->taskId);
     }
 
     public function accept(int $id)
     {
-        app(TaskApplicationService::class)->updateStatus($id, ApplicationStatus::Accepted);
+        app(TaskApplicationRepositoryInterface::class)->update($id, ['status' => ApplicationStatus::Accepted->value]);
 
         Flux::toast(variant: 'success', text: __('Application accepted successfully!'));
     }
 
     public function reject(int $id)
     {
-        app(TaskApplicationService::class)->updateStatus($id, ApplicationStatus::Rejected);
+        app(TaskApplicationRepositoryInterface::class)->update($id, ['status' => ApplicationStatus::Rejected->value]);
 
         Flux::toast(variant: 'warning', text: __('Application rejected.'));
     }

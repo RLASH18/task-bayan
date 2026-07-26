@@ -1,8 +1,8 @@
 <?php
 
 use App\Livewire\Forms\Customer\TaskForm;
-use App\Services\Customer\TaskService;
-use App\Services\Shared\CategoryService;
+use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\TaskRepositoryInterface;
 use Flux\Flux;
 use Livewire\Component;
 use Livewire\Attributes\Title;
@@ -14,11 +14,11 @@ new #[Title('Post a Task')] class extends Component {
     /**
      * Save the new task and notify the customer.
      */
-    public function save(TaskService $taskService): void
+    public function save(TaskRepositoryInterface $taskRepo): void
     {
         $this->validate();
 
-        $taskService->createTask($this->form->toArray());
+        $taskRepo->create($this->form->toArray());
 
         Flux::toast(variant: 'success', text: __('Task posted!'));
 
@@ -28,7 +28,7 @@ new #[Title('Post a Task')] class extends Component {
     #[Computed]
     public function categories()
     {
-        return app(CategoryService::class)->getAllActive();
+        return app(CategoryRepositoryInterface::class)->getActive();
     }
 }; ?>
 

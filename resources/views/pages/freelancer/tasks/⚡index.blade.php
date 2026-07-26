@@ -1,14 +1,16 @@
 <?php
 
-use App\Services\Freelancer\TaskService;
-use App\Services\Shared\CategoryService;
 use App\Livewire\Forms\Freelancer\TaskApplicationForm;
+use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
+use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Services\Freelancer\TaskService;
+use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Flux\Flux;
 
 new #[Title('Browse Tasks')] class extends Component {
     use WithPagination;
@@ -44,13 +46,13 @@ new #[Title('Browse Tasks')] class extends Component {
     /**
      * Open the application modal with task defaults.
      */
-    public function startApplication()
+    public function startApplication(TaskApplicationRepositoryInterface $taskAppRepo)
     {
         if (! $this->selectedTask) {
             return;
         }
 
-        if (! app(TaskService::class)->canApply($this->selectedTask->id, auth()->id())) {
+        if ($taskAppRepo->hasFreelancerApplied($this->selectedTask->id, auth()->id())) {
             Flux::toast(variant: 'danger', text: __('You have already applied for this task.'));
             return;
         }
@@ -103,7 +105,7 @@ new #[Title('Browse Tasks')] class extends Component {
     #[Computed]
     public function tasks()
     {
-        return app(TaskService::class)->browse([
+        return app(TaskRepositoryInterface::class)->getBrowseTasks([
             'search' => $this->search,
             'category' => $this->category,
         ]);
@@ -123,7 +125,7 @@ new #[Title('Browse Tasks')] class extends Component {
     #[Computed]
     public function categories()
     {
-        return app(CategoryService::class)->getAllActive();
+        return app(CategoryRepositoryInterface::class)->getActive();
     }
 }; ?>
 
@@ -278,10 +280,12 @@ new #[Title('Browse Tasks')] class extends Component {
 
                             <div class="flex items-center gap-4">
                                 @php
-                                    $canApply = app(TaskService::class)->canApply(
-                                        $this->selectedTask->id,
-                                        auth()->id(),
-                                    );
+                                    $canApply = $this->selectedTask
+                                        ? ! app(TaskApplicationRepositoryInterface::class)->hasFreelancerApplied(
+                                            $this->selectedTask->id,
+                                            auth()->id(),
+                                        )
+                                        : false;
                                 @endphp
 
                                 <div @class(['cursor-not-allowed' => !$canApply])>

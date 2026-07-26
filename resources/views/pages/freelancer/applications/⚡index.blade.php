@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\ApplicationStatus;
-use App\Services\Freelancer\TaskService;
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -30,13 +30,13 @@ new #[Title('My Applications')] class extends Component {
         $this->showWithdrawModal = true;
     }
 
-    public function executeWithdraw(TaskService $taskService)
+    public function executeWithdraw(TaskApplicationRepositoryInterface $taskAppRepo)
     {
         if (! $this->withdrawingId) {
             return;
         }
 
-        $taskService->withdrawApplication($this->withdrawingId, auth()->id());
+        $taskAppRepo->withdraw($this->withdrawingId, auth()->id());
 
         Flux::toast(variant: 'warning', text: __('Application withdrawn successfully'));
 
@@ -48,7 +48,7 @@ new #[Title('My Applications')] class extends Component {
     #[Computed]
     public function applications()
     {
-        return app(TaskService::class)->getApplications(
+        return app(TaskApplicationRepositoryInterface::class)->getForFreelancer(
             auth()->id(),
             $this->tab == 'all' ? null : $this->tab
         );

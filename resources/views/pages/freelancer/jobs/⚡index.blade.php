@@ -1,5 +1,6 @@
 <?php
 
+use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Services\Freelancer\TaskService;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
@@ -27,7 +28,7 @@ new #[Title('My Jobs')] class extends Component {
     #[Computed]
     public function jobs()
     {
-        return app(TaskService::class)->getOngoingJobs(auth()->id());
+        return app(TaskApplicationRepositoryInterface::class)->getActiveJobs(auth()->id());
     }
 
     public function openCompleteModal(int $jobId): void
@@ -62,12 +63,12 @@ new #[Title('My Jobs')] class extends Component {
         Flux::toast(variant: 'success', text: __('Completion request sent to customer.'));
     }
 
-    public function executeExtension(TaskService $taskService): void
+    public function executeExtension(TaskApplicationRepositoryInterface $taskAppRepo): void
     {
         $this->validateOnly('extensionDays');
         $this->validateOnly('extensionReason');
 
-        $taskService->requestJobExtension(
+        $taskAppRepo->requestExtension(
             $this->selectedJobId,
             auth()->id(),
             $this->extensionDays,
