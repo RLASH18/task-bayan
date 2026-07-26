@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserType;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,8 +13,36 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Create Default Test Users
+        User::firstOrCreate(
+            ['email' => 'freelancer@example.com'],
+            [
+                'name' => 'John Freelancer',
+                'password' => 'password',
+                'user_type' => UserType::Freelancer,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'customer@example.com'],
+            [
+                'name' => 'Jane Customer',
+                'password' => 'password',
+                'user_type' => UserType::Customer,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Create additional sample users
+        User::factory(5)->customer()->create();
+        User::factory(10)->freelancer()->create();
+
+        // Call modular seeders in sequence
         $this->call([
-            CategorySeeder::class
+            CategorySeeder::class,
+            TaskSeeder::class,
+            TaskApplicationSeeder::class,
         ]);
     }
 }
