@@ -118,24 +118,42 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
-                        <input type="text" name="search" placeholder="What do you need done today?"
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="What do you need done today?"
                             class="w-full bg-transparent border-0 focus:ring-0 text-slate-900 dark:text-white px-4 py-3 placeholder:text-slate-400 text-lg outline-none">
                         <button type="submit"
                             class="bg-primary-600 text-white rounded-full px-8 py-3.5 text-base font-bold shadow-md hover:bg-primary-700 hover:shadow-lg transition-all hover:scale-105 shrink-0">
                             Search
                         </button>
                     </form>
-                    <div class="flex flex-wrap items-center justify-center gap-3 mt-6 text-sm font-medium">
-                        <span class="text-slate-500 dark:text-slate-400">Trending:</span>
-                        <a href="{{ route('tasks.index', ['search' => 'Virtual Assistant']) }}"
-                            class="px-3 py-1 rounded-full glass-card hover:border-primary-500 transition-colors">Virtual
-                            Assistant</a>
-                        <a href="{{ route('tasks.index', ['search' => 'Tiktok Editor']) }}"
-                            class="px-3 py-1 rounded-full glass-card hover:border-primary-500 transition-colors">Tiktok
-                            Editor</a>
-                        <a href="{{ route('tasks.index', ['search' => 'E-commerce Dev']) }}"
-                            class="px-3 py-1 rounded-full glass-card hover:border-primary-500 transition-colors">E-commerce
-                            Dev</a>
+
+                    @php
+                        try {
+                            $heroTrendingCategories = \App\Models\Category::where('is_active', true)->take(6)->get();
+                        } catch (\Exception $e) {
+                            $heroTrendingCategories = collect();
+                        }
+
+                        if ($heroTrendingCategories->isEmpty()) {
+                            $heroTrendingCategories = collect([
+                                (object) ['name' => 'Web Development', 'slug' => 'web-development'],
+                                (object) ['name' => 'Graphic Design', 'slug' => 'graphic-design'],
+                                (object) ['name' => 'Virtual Assistant', 'slug' => 'virtual-assistant'],
+                                (object) ['name' => 'Digital Marketing', 'slug' => 'digital-marketing'],
+                                (object) ['name' => 'Content Writing', 'slug' => 'content-writing'],
+                                (object) ['name' => 'Video Editing', 'slug' => 'video-editing'],
+                            ]);
+                        }
+                    @endphp
+
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6 text-sm font-medium">
+                        <span class="text-slate-500 dark:text-slate-400 font-semibold">Trending Categories:</span>
+                        @foreach ($heroTrendingCategories as $cat)
+                            <a href="{{ route('tasks.index', ['category' => [$cat->slug]]) }}"
+                                class="px-3.5 py-1.5 rounded-full glass-card hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-all hover:scale-105 shadow-sm">
+                                {{ $cat->name }}
+                            </a>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -464,47 +482,47 @@
                             'name' => 'Development',
                             'count' => '1,234 tasks',
                             'color' => 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-                            'slug' => 'development',
+                            'slug' => 'web-development',
                         ],
                         [
                             'icon' =>
                                 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
-                            'name' => 'Design & Creative',
+                            'name' => 'Graphic Design',
                             'count' => '845 tasks',
                             'color' => 'bg-pink-50 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400',
-                            'slug' => 'design-creative',
+                            'slug' => 'graphic-design',
                         ],
                         [
                             'icon' =>
                                 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
-                            'name' => 'Marketing',
+                            'name' => 'Digital Marketing',
                             'count' => '654 tasks',
                             'color' => 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400',
-                            'slug' => 'marketing',
+                            'slug' => 'digital-marketing',
                         ],
                         [
                             'icon' =>
                                 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
-                            'name' => 'Writing',
+                            'name' => 'Content Writing',
                             'count' => '932 tasks',
                             'color' => 'bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400',
-                            'slug' => 'writing-translation',
+                            'slug' => 'content-writing',
                         ],
                         [
                             'icon' =>
                                 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
-                            'name' => 'Video & Audio',
+                            'name' => 'Video Editing',
                             'count' => '412 tasks',
                             'color' => 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
-                            'slug' => 'video-animation',
+                            'slug' => 'video-editing',
                         ],
                         [
                             'icon' =>
                                 'M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z',
-                            'name' => 'AI Services',
-                            'count' => '231 tasks',
+                            'name' => 'Virtual Assistant',
+                            'count' => '521 tasks',
                             'color' => 'bg-orange-50 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
-                            'slug' => 'ai-services',
+                            'slug' => 'virtual-assistant',
                         ],
                     ];
                 @endphp
