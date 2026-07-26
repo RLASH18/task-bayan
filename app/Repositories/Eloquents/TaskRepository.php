@@ -34,12 +34,29 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
             ->with(['category', 'customer']);
 
         if (! empty($filters['search'])) {
-            $query->where('title', 'ILIKE', "%{$filters['search']}%");
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if (! empty($filters['location'])) {
+            $query->where('location', 'like', "%{$filters['location']}%");
         }
 
         if (! empty($filters['category'])) {
-            $query->whereHas('category', function ($q) use ($filters) {
-                $q->where('slug', $filters['category']);
+            $categories = (array) $filters['category'];
+            $query->whereHas('category', function ($q) use ($categories) {
+                $q->whereIn('slug', $categories)
+                  ->orWhereIn('id', $categories);
+            });
+        }
+
+        if (! empty($filters['min_budget'])) {
+            $query->where(function ($q) use ($filters) {
+                $q->where('budget_max', '>=', $filters['min_budget'])
+                  ->orWhere('budget_min', '>=', $filters['min_budget']);
             });
         }
 
