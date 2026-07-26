@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,7 +15,7 @@ class TaskController extends Controller
         protected CategoryRepositoryInterface $categoryRepo
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $filters = [
             'search' => $request->query('search'),
@@ -24,14 +25,19 @@ class TaskController extends Controller
         ];
 
         $tasks = $this->taskRepo->getBrowseTasks($filters);
+
+        if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+            return response()->json([
+                'html' => view('pages.tasks.partials.task-list', compact('tasks'))->render(),
+                'total' => $tasks->total(),
+            ]);
+        }
+
         $categories = $this->categoryRepo->getActive();
 
         return view('pages.tasks.index', compact('tasks', 'categories', 'filters'));
     }
 
-    /**
-     * Display a specific task details page.
-     */
     public function show(int|string $id): View
     {
         $task = $this->taskRepo->find((int) $id);

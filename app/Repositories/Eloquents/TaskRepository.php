@@ -48,8 +48,22 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         if (! empty($filters['category'])) {
             $categories = (array) $filters['category'];
             $query->whereHas('category', function ($q) use ($categories) {
-                $q->whereIn('slug', $categories)
-                  ->orWhereIn('id', $categories);
+                $q->where(function ($subQuery) use ($categories) {
+                    $slugs = array_values(array_filter($categories, fn ($val) => ! is_numeric($val)));
+                    $ids = array_values(array_filter($categories, fn ($val) => is_numeric($val)));
+
+                    if (! empty($slugs)) {
+                        $subQuery->whereIn('slug', $slugs);
+                    }
+
+                    if (! empty($ids)) {
+                        if (! empty($slugs)) {
+                            $subQuery->orWhereIn('id', array_map('intval', $ids));
+                        } else {
+                            $subQuery->whereIn('id', array_map('intval', $ids));
+                        }
+                    }
+                });
             });
         }
 
