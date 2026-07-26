@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 
 <head>
     @include('partials.public-head', ['title' => 'How it Works'])
 </head>
 
 <body
-    class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50 antialiased selection:bg-primary-500 selection:text-white pt-20">
+    class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50 antialiased selection:bg-primary-500 selection:text-white pt-20 overflow-x-hidden">
 
     {{-- Navigation --}}
     <x-public-nav />
 
     {{-- For Customers Section --}}
-    <section class="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center">
+    <section class="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center overflow-hidden">
         <!-- Left: Content -->
         <div>
             <div
@@ -104,7 +104,7 @@
         <!-- Right: Abstract UI Mockup -->
         <div class="relative mt-12 lg:mt-0 lg:ml-8">
             <div
-                class="absolute inset-0 bg-emerald-100 dark:bg-emerald-900/40 rounded-3xl transform translate-x-6 translate-y-6 -rotate-2">
+                class="absolute inset-0 bg-emerald-100 dark:bg-emerald-900/40 rounded-3xl transform sm:translate-x-6 translate-y-6 -rotate-2">
             </div>
             <div
                 class="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xl rounded-3xl p-8 sm:p-12 w-full mx-auto z-10">
@@ -132,11 +132,11 @@
     </section>
 
     {{-- For Freelancers Section --}}
-    <section class="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center">
+    <section class="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center overflow-hidden">
         <!-- Left: Abstract UI Mockup (Reversed for layout) -->
         <div class="relative order-2 lg:order-1 mt-12 lg:mt-0 lg:mr-8">
             <div
-                class="absolute inset-0 bg-amber-100 dark:bg-amber-900/40 rounded-3xl transform -translate-x-6 translate-y-4 rotate-2">
+                class="absolute inset-0 bg-amber-100 dark:bg-amber-900/40 rounded-3xl transform sm:-translate-x-6 translate-y-4 rotate-2">
             </div>
             <div
                 class="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xl rounded-3xl p-8 sm:p-12 w-full mx-auto z-10">
