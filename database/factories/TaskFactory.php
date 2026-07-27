@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\AiModerationStatus;
 use App\Enums\TaskStatus;
 use App\Models\Category;
 use App\Models\Task;
@@ -20,8 +21,8 @@ class TaskFactory extends Factory
      */
     public function definition(): array
     {
-        $budgetMin = fake()->numberBetween(100, 1000);
-        $budgetMax = $budgetMin + fake()->numberBetween(100, 2000);
+        $budgetMin = fake()->numberBetween(1000, 15000);
+        $budgetMax = $budgetMin + fake()->numberBetween(2000, 25000);
 
         return [
             'customer_id' => User::factory()->customer(),
@@ -38,9 +39,20 @@ class TaskFactory extends Factory
                 'Cebu City, Philippines',
                 'Davao City, Philippines',
                 'Quezon City, Philippines',
-                'Makati, Philippines'
+                'Makati City, Philippines',
+                'Taguig / BGC, Philippines',
+                'Pampanga, Philippines',
             ]),
-            'status' => fake()->randomElement(TaskStatus::cases()),
+            'status' => fake()->randomElement([
+                TaskStatus::Open,
+                TaskStatus::Open,
+                TaskStatus::Open,
+                TaskStatus::Open,
+                TaskStatus::InProgress,
+                TaskStatus::Completed,
+            ]),
+            'ai_moderation_status' => AiModerationStatus::Approved,
+            'ai_moderation_notes' => 'Content complies with platform standards',
         ];
     }
 
@@ -51,6 +63,7 @@ class TaskFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => TaskStatus::Pending,
+            'ai_moderation_status' => AiModerationStatus::Pending,
         ]);
     }
 
@@ -61,6 +74,19 @@ class TaskFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => TaskStatus::Open,
+            'ai_moderation_status' => AiModerationStatus::Approved,
+        ]);
+    }
+
+    /**
+     * Indicate that the task is rejected.
+     */
+    public function rejected(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => TaskStatus::Rejected,
+            'ai_moderation_status' => AiModerationStatus::Rejected,
+            'rejection_reason' => 'Violates community guidelines',
         ]);
     }
 
@@ -71,6 +97,7 @@ class TaskFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => TaskStatus::InProgress,
+            'ai_moderation_status' => AiModerationStatus::Approved,
         ]);
     }
 
@@ -81,6 +108,7 @@ class TaskFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => TaskStatus::Completed,
+            'ai_moderation_status' => AiModerationStatus::Approved,
         ]);
     }
 
@@ -91,6 +119,7 @@ class TaskFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => TaskStatus::Cancelled,
+            'ai_moderation_status' => AiModerationStatus::Approved,
         ]);
     }
 }
