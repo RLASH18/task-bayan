@@ -59,6 +59,18 @@
     }
 }
 
+@media (max-width: 639px) {
+    input::placeholder,
+    textarea::placeholder,
+    [data-flux-control]::placeholder,
+    select,
+    select option,
+    [data-flux-select-button],
+    [data-flux-option] {
+        font-size: 0.75rem !important;
+    }
+}
+
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }

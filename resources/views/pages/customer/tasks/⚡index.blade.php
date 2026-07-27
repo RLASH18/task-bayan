@@ -15,31 +15,31 @@ new #[Title('My Tasks')] class extends Component {
     }
 }; ?>
 
-<div class="space-y-10">
+<div class="space-y-6 sm:space-y-10 overflow-hidden">
     {{-- Task List Header --}}
     <section
-        class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white shadow-2xl">
-        <div class="p-8 md:p-12 relative z-10">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
+        class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
+        <div class="p-5 sm:p-8 md:p-12 relative z-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-8">
                 <div class="max-w-2xl">
-                    <div class="flex items-center gap-2 mb-4">
+                    <div class="flex items-center gap-2 mb-3">
                         <span
-                            class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest">
+                            class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
                             {{ __('Customer Hub') }}
                         </span>
                         <div class="h-1 w-1 rounded-full bg-secondary-500"></div>
                         <span class="text-xs opacity-80 font-medium">{{ __('Task Management') }}</span>
                     </div>
-                    <h1 class="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
+                    <h1 class="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
                         {{ __('Your Tasks,') }} <span class="text-secondary-500">{{ __('Simplified.') }}</span>
                     </h1>
-                    <p class="mt-4 text-primary-50/80 text-base md:text-lg max-w-lg leading-relaxed">
+                    <p class="mt-2 sm:mt-4 text-primary-50/80 text-xs sm:text-base md:text-lg max-w-lg leading-relaxed">
                         {{ __('Overview of your current projects. Monitor status, review applications, and keep your workflow moving.') }}
                     </p>
                 </div>
-                <div class="flex-shrink-0 flex gap-4">
+                <div class="flex-shrink-0 flex w-full sm:w-auto">
                     <flux:button variant="primary"
-                        class="bg-secondary-500 hover:bg-secondary-600 border-none shadow-lg shadow-secondary-500/20 text-white px-8 py-4 rounded-2xl font-bold transition-all hover:scale-105"
+                        class="w-full sm:w-auto bg-secondary-500 hover:bg-secondary-600 border-none shadow-lg shadow-secondary-500/20 text-white px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-105 flex items-center justify-center gap-2"
                         :href="route('customer.tasks.create')" wire:navigate icon="plus">
                         {{ __('Post New Task') }}
                     </flux:button>
@@ -48,17 +48,17 @@ new #[Title('My Tasks')] class extends Component {
         </div>
         {{-- Design patterns --}}
         <div
-            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-64 h-64 bg-primary-500/20 rounded-full blur-[80px]">
+            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px] pointer-events-none">
         </div>
         <div
-            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-48 h-48 bg-secondary-500/20 rounded-full blur-[60px]">
+            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-36 h-36 sm:w-48 sm:h-48 bg-secondary-500/20 rounded-full blur-[40px] sm:blur-[60px] pointer-events-none">
         </div>
     </section>
 
     {{-- Active Tasks --}}
-    <div class="space-y-6">
-        <div class="flex items-center justify-between px-2">
-            <flux:heading level="2" class="text-xl font-bold flex items-center gap-2">
+    <div class="space-y-4 sm:space-y-6">
+        <div class="flex items-center justify-between px-1">
+            <flux:heading level="2" class="text-lg sm:text-xl font-bold flex items-center gap-2">
                 {{ __('Active Tasks') }}
                 <span class="px-2 py-0.5 bg-primary-100 text-primary-700 text-[10px] rounded-md font-bold">
                     {{ $this->tasks->count() }}
@@ -66,16 +66,16 @@ new #[Title('My Tasks')] class extends Component {
             </flux:heading>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             @forelse ($this->tasks as $task)
                 <flux:card wire:key="task-{{ $task->id }}"
-                    class="group relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-slate-200/60 dark:border-slate-800/60">
-                    <div class="flex flex-col h-full space-y-4">
-                        <div class="flex justify-between items-start">
-                            <div class="space-y-2">
-                                <div class="flex items-center gap-2">
+                    class="group relative overflow-hidden transition-all duration-300 hover:shadow-xl border-slate-200/60 dark:border-slate-800/60 p-4 sm:p-6">
+                    <div class="flex flex-col h-full space-y-3 sm:space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="space-y-2 flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <flux:badge size="sm"
-                                        class="bg-primary-50 text-primary-700 border-primary-100 font-bold uppercase tracking-tighter text-[10px]">
+                                        class="bg-primary-50 text-primary-700 border-primary-100 font-bold uppercase tracking-tighter text-[9px] sm:text-[10px]">
                                         {{ $task->category->name }}
                                     </flux:badge>
 
@@ -101,20 +101,21 @@ new #[Title('My Tasks')] class extends Component {
                                 </div>
 
                                 <flux:heading level="3"
-                                    class="text-lg font-bold group-hover:text-primary-600 transition-colors">
+                                    class="text-base sm:text-lg font-bold group-hover:text-primary-600 transition-colors leading-snug break-words">
                                     {{ $task->title }}
                                 </flux:heading>
                             </div>
-                            <div class="text-right">
+
+                            <div class="sm:text-right flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
                                 <p class="text-sm font-black text-slate-900 dark:text-white">
                                     ₱{{ number_format($task->budget_min) }} - ₱{{ number_format($task->budget_max) }}
                                 </p>
-                                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">
+                                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-0.5">
                                     {{ __('Est. Budget') }}</p>
                             </div>
                         </div>
 
-                        <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed h-10">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed min-h-[2.5rem]">
                             {{ $task->description }}
                         </p>
 
@@ -125,8 +126,8 @@ new #[Title('My Tasks')] class extends Component {
                         @endif
 
                         <div
-                            class="pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <div class="flex items-center gap-4">
+                            class="pt-3 sm:pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-3 sm:gap-4">
                                 <flux:tooltip content="{{ __('See applications for this task') }}">
                                     <a href="{{ route('customer.tasks.applications', $task->id) }}" wire:navigate
                                         class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 transition-colors hover:text-primary-600 group/link">
@@ -142,7 +143,7 @@ new #[Title('My Tasks')] class extends Component {
                                 </span>
                             </div>
 
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-tighter">
                                 {{ $task->created_at->diffForHumans() }}
                             </span>
                         </div>
@@ -150,14 +151,14 @@ new #[Title('My Tasks')] class extends Component {
                 </flux:card>
             @empty
                 <div
-                    class="col-span-full py-24 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-[2rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
-                    <div class="p-4 bg-white dark:bg-slate-800 rounded-full shadow-lg mb-6">
-                        <flux:icon.briefcase class="size-10 text-primary-500" />
+                    class="col-span-full py-16 sm:py-24 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-slate-200 dark:border-slate-800 px-4 text-center">
+                    <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-800 rounded-full shadow-lg mb-4 sm:mb-6">
+                        <flux:icon.briefcase class="size-8 sm:size-10 text-primary-500" />
                     </div>
-                    <flux:heading level="4" class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    <flux:heading level="4" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
                         {{ __('Ready to start something new?') }}
                     </flux:heading>
-                    <flux:subheading class="text-center max-w-xs mb-8">
+                    <flux:subheading class="text-center max-w-xs mb-6 sm:mb-8 text-xs sm:text-sm">
                         {{ __('You haven\'t posted any tasks yet. Create your first task to find great talent.') }}
                     </flux:subheading>
                     <flux:button variant="primary"

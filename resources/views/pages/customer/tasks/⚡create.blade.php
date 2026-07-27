@@ -36,38 +36,38 @@ new #[Title('Post a Task')] class extends Component {
     }
 }; ?>
 
-<div class="space-y-16">
+<div class="space-y-6 sm:space-y-12">
     {{-- Form Header --}}
     <section
-        class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-primary-700 via-primary-800 to-slate-900 text-white shadow-2xl">
-        <div class="p-10 md:p-14 relative z-10">
+        class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-700 via-primary-800 to-slate-900 text-white shadow-lg md:shadow-xl">
+        <div class="p-5 sm:p-8 md:p-12 relative z-10">
             <div class="max-w-2xl">
-                <nav class="flex items-center gap-2 mb-6 text-sm font-bold uppercase tracking-widest opacity-60">
+                <nav class="flex items-center gap-2 mb-3 sm:mb-4 md:mb-6 text-xs sm:text-sm font-bold uppercase tracking-widest opacity-70">
                     <a href="{{ route('customer.tasks.index') }}" wire:navigate
                         class="hover:text-secondary-400 transition-colors">{{ __('Tasks') }}</a>
                     <span>/</span>
                     <span class="text-white">{{ __('Create') }}</span>
                 </nav>
-                <h1 class="text-4xl md:text-6xl font-black leading-tight tracking-tighter">
+                <h1 class="text-2xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tighter">
                     {{ __('Bring your') }} <span class="text-secondary-500 italic">{{ __('ideas') }}</span>
                     {{ __('to life.') }}
                 </h1>
-                <p class="mt-6 text-primary-50/70 text-lg leading-relaxed">
+                <p class="mt-3 sm:mt-4 md:mt-6 text-primary-50/80 text-xs sm:text-base md:text-lg leading-relaxed">
                     {{ __('Set clear expectations, budget, and deadlines to attract the most qualified professionals for your project.') }}
                 </p>
             </div>
         </div>
         {{-- Background patterns --}}
-        <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-primary-500/10 rounded-full blur-[100px]"></div>
-        <div class="absolute top-0 right-0 w-40 h-40 bg-secondary-500/10 rounded-full blur-[60px]"></div>
+        <div class="absolute -bottom-20 -right-20 w-60 h-60 md:w-80 md:h-80 bg-primary-500/10 rounded-full blur-[80px] md:blur-[100px] pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-32 h-32 md:w-40 md:h-40 bg-secondary-500/10 rounded-full blur-[40px] md:blur-[60px] pointer-events-none"></div>
     </section>
 
     {{-- Creation Form --}}
     <flux:card
-        class="p-8 md:p-12 rounded-[2.5rem] border-slate-200/60 dark:border-slate-800/60 shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
-        <form wire:submit="save" class="space-y-10">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="col-span-full space-y-2">
+        class="p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border-slate-200/60 dark:border-slate-800/60 shadow-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl">
+        <form wire:submit="save" class="space-y-6 sm:space-y-8 md:space-y-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
+                <div class="col-span-full space-y-1.5 sm:space-y-2">
                     <flux:select :label="__('Industry Category')" wire:model="form.category_id">
                         <flux:select.option value="">{{ __('What type of project is this?') }}
                         </flux:select.option>
@@ -75,7 +75,7 @@ new #[Title('Post a Task')] class extends Component {
                             <flux:select.option value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
                         @endforeach
                     </flux:select>
-                    <flux:description>
+                    <flux:description class="text-xs">
                         {{ __('Selecting the right category ensures your task reaches the right experts.') }}
                     </flux:description>
                 </div>
@@ -90,8 +90,8 @@ new #[Title('Post a Task')] class extends Component {
                         :placeholder="__('Describe the goals, requirements, and deliverables...')" />
                 </div>
 
-                <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-full md:col-span-1 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <flux:input type="number" :label="__('Minimum Budget')" wire:model="form.budget_min"
                             prefix="₱" />
                         <flux:input type="number" :label="__('Maximum Budget')" wire:model="form.budget_max"
@@ -99,8 +99,8 @@ new #[Title('Post a Task')] class extends Component {
                     </div>
                 </div>
 
-                <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-full md:col-span-1 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <flux:input type="number" :label="__('Duration (Days)')" wire:model="form.duration_days"
                             :suffix="__('days')" />
                         <flux:input type="date" :label="__('Final Deadline')" wire:model="form.deadline" />
@@ -113,13 +113,13 @@ new #[Title('Post a Task')] class extends Component {
                 </div>
             </div>
 
-            <div class="pt-8 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-4">
+            <div class="pt-6 sm:pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-4">
                 <flux:button variant="ghost" :href="route('customer.tasks.index')" wire:navigate
-                    class="px-8 py-3 rounded-xl font-bold">
+                    class="w-full sm:w-auto px-6 sm:px-8 py-3 rounded-xl font-bold text-center">
                     {{ __('Discard Changes') }}
                 </flux:button>
                 <flux:button type="submit" variant="primary"
-                    class="bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-500/20 text-white px-10 py-3 rounded-xl font-bold transition-all hover:scale-[1.02]">
+                    class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-500/20 text-white px-8 sm:px-10 py-3 rounded-xl font-bold transition-all hover:scale-[1.02] flex items-center justify-center">
                     {{ __('Publish Project') }}
                 </flux:button>
             </div>

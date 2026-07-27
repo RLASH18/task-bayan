@@ -78,30 +78,30 @@ new #[Title('Task Applications')] class extends Component {
     }
 }; ?>
 
-<div class="space-y-10">
+<div class="space-y-6 sm:space-y-10 overflow-hidden">
     {{-- Header Section --}}
     <section
-        class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white shadow-2xl">
-        <div class="p-8 md:p-12 relative z-10">
-            <div class="flex items-center gap-2 mb-4">
+        class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
+        <div class="p-5 sm:p-8 md:p-12 relative z-10">
+            <div class="flex items-center gap-2 mb-3">
                 <flux:button variant="ghost" icon="chevron-left" class="text-white/80 hover:text-white"
                     :href="route('customer.tasks.index')" wire:navigate />
                 <span
-                    class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest text-white">
+                    class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white">
                     {{ __('Applicants') }}
                 </span>
             </div>
-            <h1 class="text-2xl md:text-4xl font-extrabold leading-tight">
+            <h1 class="text-xl sm:text-2xl md:text-4xl font-extrabold leading-tight break-words">
                 {{ __('Reviewing for:') }} <span class="text-secondary-500">{{ $this->task->title }}</span>
             </h1>
         </div>
-        <div class="absolute top-0 right-0 w-64 h-64 bg-primary-500/20 rounded-full blur-[80px]"></div>
+        <div class="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px] pointer-events-none"></div>
     </section>
 
     {{-- Applications List --}}
-    <div class="space-y-6">
-        <div class="flex items-center justify-between px-2">
-            <flux:heading level="2" class="text-xl font-bold flex items-center gap-2 text-slate-900">
+    <div class="space-y-4 sm:space-y-6">
+        <div class="flex items-center justify-between px-1">
+            <flux:heading level="2" class="text-lg sm:text-xl font-bold flex items-center gap-2 text-slate-900 dark:text-white">
                 {{ __('Applicants List') }}
                 <span class="px-2 py-0.5 bg-primary-100 text-primary-700 text-[10px] rounded-md font-bold uppercase">
                     {{ $this->applications->count() }} {{ __('Total') }}
@@ -112,14 +112,14 @@ new #[Title('Task Applications')] class extends Component {
         {{-- Banner when an applicant has already been hired --}}
         @if ($this->hasAcceptedApplication && $this->acceptedApplication)
             <div
-                class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
                 <div class="flex items-center gap-3.5">
                     <div
-                        class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                        class="size-9 sm:size-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-base sm:text-lg shrink-0">
                         ✓
                     </div>
                     <div>
-                        <h4 class="font-bold text-emerald-900 dark:text-emerald-200 text-base">
+                        <h4 class="font-bold text-emerald-900 dark:text-emerald-200 text-sm sm:text-base">
                             {{ __('Freelancer Hired!') }}
                         </h4>
                         <p class="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
@@ -130,47 +130,47 @@ new #[Title('Task Applications')] class extends Component {
                     </div>
                 </div>
                 <span
-                    class="px-3.5 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-xs tracking-wider uppercase shrink-0 shadow-sm">
+                    class="px-3.5 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-[10px] sm:text-xs tracking-wider uppercase shrink-0 shadow-sm">
                     {{ __('Position Filled') }}
                 </span>
             </div>
         @endif
 
-        <div class="grid grid-cols-1 gap-6">
+        <div class="grid grid-cols-1 gap-4 sm:gap-6">
             @forelse ($this->applications as $application)
                 @php
                     $firstName = explode(' ', trim($application->freelancer->name))[0];
                 @endphp
                 <flux:card wire:key="app-{{ $application->id }}"
-                    class="group relative bg-white border-slate-200/60 hover:shadow-lg transition-all duration-300">
-                    <div class="flex flex-col md:flex-row gap-8">
+                    class="group relative bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-800/60 hover:shadow-lg transition-all duration-300 p-4 sm:p-6">
+                    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
                         {{-- Freelancer Profile Side --}}
-                        <div class="flex-shrink-0 md:w-64 space-y-4">
-                            <div class="flex items-center gap-4">
+                        <div class="flex-shrink-0 lg:w-64 space-y-4">
+                            <div class="flex items-center gap-3.5">
                                 <flux:avatar initials="{{ $application->freelancer->initials() }}"
-                                    class="size-16 bg-primary-100 text-primary-700 border-2 border-primary-50" />
+                                    class="size-14 sm:size-16 bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold ring-2 ring-emerald-500/30" />
                                 <div>
-                                    <h4 class="font-bold text-slate-900">{{ $application->freelancer->name }}</h4>
-                                    <p class="text-xs text-slate-500 uppercase tracking-wide font-medium">
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">{{ $application->freelancer->name }}</h4>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wide font-medium">
                                         {{ __('Expert Freelancer') }}</p>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2">
-                                <div class="p-2 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
                                     <p class="text-[10px] uppercase font-bold text-slate-400">{{ __('Bid') }}</p>
-                                    <p class="text-sm font-black text-primary-600">
+                                    <p class="text-sm font-black text-primary-600 dark:text-primary-400">
                                         ₱{{ number_format($application->proposed_amount) }}</p>
                                 </div>
-                                <div class="p-2 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
                                     <p class="text-[10px] uppercase font-bold text-slate-400">{{ __('Days') }}</p>
-                                    <p class="text-sm font-black text-slate-900">
+                                    <p class="text-sm font-black text-slate-900 dark:text-white">
                                         {{ $application->proposed_duration_days }}</p>
                                 </div>
                             </div>
 
                             {{-- Action Buttons --}}
-                            <div class="space-y-2">
+                            <div class="space-y-2 pt-1">
                                 @if ($application->status === ApplicationStatus::Accepted || $application->status === ApplicationStatus::Completed)
                                     <div
                                         class="w-full py-2.5 bg-emerald-600 text-white font-bold text-center rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20">
@@ -222,7 +222,7 @@ new #[Title('Task Applications')] class extends Component {
                         </div>
 
                         {{-- Proposal Content --}}
-                        <div class="flex-grow space-y-4">
+                        <div class="flex-grow space-y-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
                             <div class="flex items-center justify-between">
                                 <flux:badge size="sm"
                                     class="bg-secondary-50 text-secondary-600 border-secondary-100 font-bold px-3 py-1 uppercase tracking-tighter text-[10px]">
@@ -233,15 +233,15 @@ new #[Title('Task Applications')] class extends Component {
                             </div>
 
                             <div
-                                class="bg-primary-50/30 p-6 rounded-2xl border border-primary-100/50 relative overflow-hidden">
+                                class="bg-primary-50/30 dark:bg-primary-950/20 p-4 sm:p-6 rounded-2xl border border-primary-100/50 dark:border-primary-900/30 relative overflow-hidden">
                                 <div class="absolute top-0 right-0 p-4 opacity-10">
                                     <flux:icon.chat-bubble-bottom-center-text class="size-12 text-primary-500" />
                                 </div>
                                 <h5
-                                    class="text-xs font-bold text-primary-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                    class="text-xs font-bold text-primary-700 dark:text-primary-400 uppercase tracking-widest mb-2 sm:mb-3 flex items-center gap-1.5">
                                     {{ __('Cover Letter') }}
                                 </h5>
-                                <p class="text-slate-600 leading-relaxed italic whitespace-pre-wrap">
+                                <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed italic whitespace-pre-wrap">
                                     "{{ trim($application->cover_letter) }}"</p>
                             </div>
                         </div>
@@ -250,11 +250,11 @@ new #[Title('Task Applications')] class extends Component {
             @empty
                 {{-- Empty State --}}
                 <div
-                    class="py-24 flex flex-col items-center justify-center bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
-                    <div class="p-4 bg-white rounded-full shadow-lg mb-6">
-                        <flux:icon.user-plus class="size-10 text-primary-500" />
+                    class="py-16 sm:py-24 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl sm:rounded-[2rem] border-2 border-dashed border-slate-200 dark:border-slate-800 px-4 text-center">
+                    <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-800 rounded-full shadow-lg mb-4 sm:mb-6">
+                        <flux:icon.user-plus class="size-8 sm:size-10 text-primary-500" />
                     </div>
-                    <flux:heading level="4" class="text-xl font-bold text-slate-900 mb-2">
+                    <flux:heading level="4" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
                         {{ __('No applications yet') }}
                     </flux:heading>
                     <flux:subheading

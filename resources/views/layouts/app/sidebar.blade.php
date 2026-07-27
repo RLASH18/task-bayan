@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-slate-100 dark:bg-slate-950 font-sans antialiased selection:bg-emerald-500 selection:text-white">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-slate-200/80 bg-slate-50/95 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 shadow-xl transition-all duration-300">
+        <flux:sidebar sticky collapsible="mobile" class="border-e border-slate-200/80 bg-slate-50/95 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 transition-all duration-300">
             {{-- Sidebar Header / Brand --}}
             <flux:sidebar.header class="px-4 py-5 border-b border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between gap-3">
                 <a href="{{ route(auth()->user()->user_type->value . '.dashboard') }}" wire:navigate class="flex items-center gap-3 group focus:outline-none">
