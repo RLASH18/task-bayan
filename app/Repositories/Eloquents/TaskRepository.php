@@ -32,6 +32,7 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
     {
         $query = $this->query()
             ->where('status', TaskStatus::Open)
+            ->where('ai_moderation_status', 'approved')
             ->with(['category', 'customer']);
 
         if (! empty($filters['search'])) {
