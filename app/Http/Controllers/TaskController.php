@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AiModerationStatus;
 use App\Enums\TaskStatus;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
@@ -43,7 +44,7 @@ class TaskController extends Controller
     {
         $task = $this->taskRepo->find((int) $id);
 
-        if (! $task || $task->status !== TaskStatus::Open || $task->ai_moderation_status !== 'approved') {
+        if (! $task || $task->status !== TaskStatus::Open || $task->ai_moderation_status !== AiModerationStatus::Approved) {
             abort(404);
         }
 

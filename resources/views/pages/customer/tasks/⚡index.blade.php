@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AiModerationStatus;
 use App\Enums\TaskStatus;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Livewire\Attributes\Computed;
@@ -79,12 +80,12 @@ new #[Title('My Tasks')] class extends Component {
                                     </flux:badge>
 
                                     {{-- AI Moderation Status Badge --}}
-                                    @if ($task->status === TaskStatus::Pending || $task->ai_moderation_status === 'pending')
+                                    @if ($task->status === TaskStatus::Pending || $task->ai_moderation_status === AiModerationStatus::Pending)
                                         <span class="px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                             {{ __('AI Moderation') }}
                                         </span>
-                                    @elseif ($task->status === TaskStatus::Rejected || $task->ai_moderation_status === 'rejected')
+                                    @elseif ($task->status === TaskStatus::Rejected || $task->ai_moderation_status === AiModerationStatus::Rejected)
                                         <span class="px-2 py-0.5 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold text-[10px] rounded-md uppercase tracking-wider" title="{{ $task->rejection_reason }}">
                                             {{ __('Rejected') }}
                                         </span>

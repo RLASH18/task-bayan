@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquents;
 
+use App\Enums\AiModerationStatus;
 use App\Enums\ApplicationStatus;
 use App\Enums\TaskStatus;
 use App\Models\Task;
@@ -32,7 +33,7 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
     {
         $query = $this->query()
             ->where('status', TaskStatus::Open)
-            ->where('ai_moderation_status', 'approved')
+            ->where('ai_moderation_status', AiModerationStatus::Approved)
             ->with(['category', 'customer']);
 
         if (! empty($filters['search'])) {

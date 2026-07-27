@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AiModerationStatus;
 use App\Enums\TaskStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,7 @@ class Task extends Model
     {
         return [
             'status' => TaskStatus::class,
+            'ai_moderation_status' => AiModerationStatus::class,
             'budget_min' => 'decimal:2',
             'budget_max' => 'decimal:2',
             'duration_days' => 'integer',

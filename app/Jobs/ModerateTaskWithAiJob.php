@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\TaskModerationAgent;
+use App\Enums\AiModerationStatus;
 use App\Enums\TaskStatus;
 use App\Mail\TaskApprovedMail;
 use App\Mail\TaskRejectedMail;
@@ -71,7 +72,7 @@ class ModerateTaskWithAiJob implements ShouldQueue
 
         $this->task->update([
             'status' => TaskStatus::Open->value,
-            'ai_moderation_status' => 'approved',
+            'ai_moderation_status' => AiModerationStatus::Approved->value,
             'ai_moderation_notes' => $notes,
         ]);
 
@@ -93,7 +94,7 @@ class ModerateTaskWithAiJob implements ShouldQueue
 
         $this->task->update([
             'status' => TaskStatus::Rejected->value,
-            'ai_moderation_status' => 'rejected',
+            'ai_moderation_status' => AiModerationStatus::Rejected->value,
             'ai_moderation_notes' => $reason,
             'rejection_reason' => $reason,
         ]);
@@ -113,7 +114,7 @@ class ModerateTaskWithAiJob implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         Log::error("[ModerateTaskWithAiJob] Max retries reached for task #{$this->task->id}. Failing gracefully: " . $exception->getMessage());
-        
+
         // Only if max retries fail, auto-approve so user isn't stuck forever
         $this->approveTask('Auto-approved due to AI moderation service unavailability');
     }
