@@ -20,119 +20,127 @@ new #[Title('My Dashboard')] class extends Component {
     }
 }; ?>
 
-<div class="space-y-10">
+<div class="space-y-6 sm:space-y-10 overflow-hidden">
     {{-- Page Header --}}
     <section
-        class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white shadow-2xl">
-        <div class="p-8 md:p-12 relative z-10">
-            <div class="flex items-center gap-2 mb-4">
+        class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
+        <div class="p-5 sm:p-8 md:p-12 relative z-10">
+            <div class="flex items-center gap-2 mb-3">
                 <span
-                    class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest">
+                    class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
                     {{ __('Freelancer Hub') }}
                 </span>
                 <div class="h-1 w-1 rounded-full bg-secondary-500"></div>
                 <span class="text-xs opacity-80 font-medium">{{ __('Dashboard') }}</span>
             </div>
-            <div class="flex items-end justify-between">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h1 class="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
+                    <h1 class="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
                         {{ __('Welcome back,') }} <span class="text-secondary-500">{{ auth()->user()->name }}.</span>
                     </h1>
-                    <p class="mt-4 text-primary-50/80 text-base md:text-lg max-w-lg leading-relaxed">
+                    <p class="mt-2 sm:mt-4 text-primary-50/80 text-xs sm:text-base md:text-lg max-w-lg leading-relaxed">
                         {{ __("Here's your performance overview, active jobs, and tailored task recommendations.") }}
                     </p>
                 </div>
-                <div class="hidden md:block text-right">
-                    <p class="text-[10px] font-black uppercase tracking-widest text-primary-200 mb-1">
+                <div class="mt-2 md:mt-0 text-left md:text-right pt-3 md:pt-0 border-t md:border-t-0 border-white/10">
+                    <p class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-primary-200 mb-1">
                         {{ __('Profile Completion') }}</p>
                     <div class="flex items-center gap-3">
-                        <div class="w-32 h-2.5 bg-primary-900/50 rounded-full overflow-hidden">
-                            <div class="h-full bg-emerald-400 rounded-full"
+                        <div class="w-28 sm:w-32 h-2 sm:h-2.5 bg-primary-900/50 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-400 rounded-full transition-all duration-500"
                                 style="width: {{ $this->stats['profile_completion'] }}%"></div>
                         </div>
-                        <span class="text-lg font-bold text-white">{{ $this->stats['profile_completion'] }}%</span>
+                        <span class="text-base sm:text-lg font-bold text-white">{{ $this->stats['profile_completion'] }}%</span>
                     </div>
                 </div>
             </div>
         </div>
         <div
-            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-64 h-64 bg-primary-500/20 rounded-full blur-[80px]">
+            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px] pointer-events-none">
         </div>
         <div
-            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-48 h-48 bg-secondary-500/20 rounded-full blur-[60px]">
+            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-36 h-36 sm:w-48 sm:h-48 bg-secondary-500/20 rounded-full blur-[40px] sm:blur-[60px] pointer-events-none">
         </div>
     </section>
 
     {{-- Stats Cards --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
         {{-- Active Applications --}}
         <div
-            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div class="flex items-start justify-between mb-4">
-                <div class="p-2.5 bg-amber-50 dark:bg-amber-900/30 rounded-xl">
-                    <flux:icon.document-text class="size-5 text-amber-600" />
+            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="relative z-10">
+                <div class="flex items-start justify-between mb-2 sm:mb-3">
+                    <div class="p-2 sm:p-2.5 bg-amber-50 dark:bg-amber-900/30 rounded-lg sm:rounded-xl">
+                        <flux:icon.document-text class="size-4 sm:size-5 text-amber-600" />
+                    </div>
+                    <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Pending') }}</span>
                 </div>
-                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Pending') }}</span>
+                <p class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums truncate">
+                    {{ $this->stats['active_applications'] }}</p>
+                <p class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5 truncate">{{ __('Active Bids') }}</p>
             </div>
-            <p class="text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                {{ $this->stats['active_applications'] }}</p>
-            <p class="text-xs font-bold text-slate-500 mt-1">{{ __('Active Bids') }}</p>
             <div
-                class="absolute bottom-0 right-0 w-20 h-20 bg-amber-50 dark:bg-amber-900/10 rounded-tl-full opacity-60">
+                class="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-16 bg-amber-100/50 dark:bg-amber-900/20 rounded-tl-full opacity-40 pointer-events-none z-0">
             </div>
         </div>
 
         {{-- Ongoing Tasks --}}
         <div
-            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div class="flex items-start justify-between mb-4">
-                <div class="p-2.5 bg-primary-50 dark:bg-primary-900/30 rounded-xl">
-                    <flux:icon.briefcase class="size-5 text-primary-600" />
+            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="relative z-10">
+                <div class="flex items-start justify-between mb-2 sm:mb-3">
+                    <div class="p-2 sm:p-2.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg sm:rounded-xl">
+                        <flux:icon.briefcase class="size-4 sm:size-5 text-primary-600" />
+                    </div>
+                    <span
+                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Working') }}</span>
                 </div>
-                <span
-                    class="text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Working') }}</span>
+                <p class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums truncate">
+                    {{ $this->stats['ongoing_tasks'] }}</p>
+                <p class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5 truncate">{{ __('Ongoing Jobs') }}</p>
             </div>
-            <p class="text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                {{ $this->stats['ongoing_tasks'] }}</p>
-            <p class="text-xs font-bold text-slate-500 mt-1">{{ __('Ongoing Jobs') }}</p>
             <div
-                class="absolute bottom-0 right-0 w-20 h-20 bg-primary-50 dark:bg-primary-900/10 rounded-tl-full opacity-60">
+                class="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-16 bg-primary-100/50 dark:bg-primary-900/20 rounded-tl-full opacity-40 pointer-events-none z-0">
             </div>
         </div>
 
         {{-- Total Earnings --}}
         <div
-            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div class="flex items-start justify-between mb-4">
-                <div class="p-2.5 bg-cyan-50 dark:bg-cyan-900/30 rounded-xl">
-                    <flux:icon.banknotes class="size-5 text-cyan-600" />
+            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="relative z-10">
+                <div class="flex items-start justify-between mb-2 sm:mb-3">
+                    <div class="p-2 sm:p-2.5 bg-cyan-50 dark:bg-cyan-900/30 rounded-lg sm:rounded-xl">
+                        <flux:icon.banknotes class="size-4 sm:size-5 text-cyan-600" />
+                    </div>
+                    <span
+                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Income') }}</span>
                 </div>
-                <span
-                    class="text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Income') }}</span>
+                <p class="text-lg sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums truncate">
+                    ₱{{ number_format($this->stats['total_earnings']) }}</p>
+                <p class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5 truncate">{{ __('Total Earnings') }}</p>
             </div>
-            <p class="text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                ₱{{ number_format($this->stats['total_earnings']) }}</p>
-            <p class="text-xs font-bold text-slate-500 mt-1">{{ __('Total Earnings') }}</p>
-            <div class="absolute bottom-0 right-0 w-20 h-20 bg-cyan-50 dark:bg-cyan-900/10 rounded-tl-full opacity-60">
+            <div class="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-16 bg-cyan-100/50 dark:bg-cyan-900/20 rounded-tl-full opacity-40 pointer-events-none z-0">
             </div>
         </div>
 
         {{-- Success Rate --}}
         <div
-            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div class="flex items-start justify-between mb-4">
-                <div class="p-2.5 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl">
-                    <flux:icon.chart-bar class="size-5 text-emerald-600" />
+            class="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="relative z-10">
+                <div class="flex items-start justify-between mb-2 sm:mb-3">
+                    <div class="p-2 sm:p-2.5 bg-emerald-50 dark:bg-emerald-900/30 rounded-lg sm:rounded-xl">
+                        <flux:icon.chart-bar class="size-4 sm:size-5 text-emerald-600" />
+                    </div>
+                    <span
+                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Win Rate') }}</span>
                 </div>
-                <span
-                    class="text-[10px] font-black uppercase tracking-widest text-slate-400">{{ __('Win Rate') }}</span>
+                <p class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums truncate">
+                    {{ $this->stats['success_rate'] }}%</p>
+                <p class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5 truncate">{{ __('Bid Success Rate') }}</p>
             </div>
-            <p class="text-3xl font-black text-slate-900 dark:text-white tabular-nums">
-                {{ $this->stats['success_rate'] }}%</p>
-            <p class="text-xs font-bold text-slate-500 mt-1">{{ __('Bid Success Rate') }}</p>
             <div
-                class="absolute bottom-0 right-0 w-20 h-20 bg-emerald-50 dark:bg-emerald-900/10 rounded-tl-full opacity-60">
+                class="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-16 bg-emerald-100/50 dark:bg-emerald-900/20 rounded-tl-full opacity-40 pointer-events-none z-0">
             </div>
         </div>
 
@@ -141,24 +149,24 @@ new #[Title('My Dashboard')] class extends Component {
     {{-- Main Content Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-        {{-- Available Soon Placeholder (3/5) --}}
+        {{-- Recommended Tasks (3/5) --}}
         <div class="lg:col-span-3 space-y-4">
             <div class="flex items-center justify-between px-1">
-                <flux:heading level="2" class="text-xl font-bold flex items-center gap-2">
-                    <flux:icon.sparkles class="size-5 text-amber-500" />
+                <flux:heading level="2" class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                    <flux:icon.sparkles class="size-4 sm:size-5 text-amber-500" />
                     {{ __('Recommended For You') }}
                 </flux:heading>
             </div>
 
             <div
-                class="py-16 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 h-[300px]">
-                <div class="p-4 bg-white dark:bg-slate-800 rounded-full shadow-sm mb-4">
-                    <flux:icon.clock class="size-8 text-primary-400" />
+                class="py-12 sm:py-16 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 min-h-[240px] px-4 text-center">
+                <div class="p-3 sm:p-4 bg-white dark:bg-slate-800 rounded-full shadow-sm mb-3 sm:mb-4">
+                    <flux:icon.clock class="size-6 sm:size-8 text-primary-400" />
                 </div>
-                <flux:heading level="4" class="text-base font-bold text-slate-700 dark:text-white mb-1">
+                <flux:heading level="4" class="text-sm sm:text-base font-bold text-slate-700 dark:text-white mb-1">
                     {{ __('Available Soon') }}
                 </flux:heading>
-                <p class="text-[11px] text-slate-500 max-w-[200px] text-center">
+                <p class="text-[11px] text-slate-500 max-w-[220px] text-center">
                     {{ __('We are fine-tuning our algorithm to bring you the best task recommendations.') }}
                 </p>
             </div>
@@ -167,7 +175,7 @@ new #[Title('My Dashboard')] class extends Component {
         {{-- Recent Applications (2/5) --}}
         <div class="lg:col-span-2 space-y-4">
             <div class="flex items-center justify-between px-1">
-                <flux:heading level="2" class="text-xl font-bold">{{ __('Recent Applications') }}</flux:heading>
+                <flux:heading level="2" class="text-lg sm:text-xl font-bold">{{ __('Recent Applications') }}</flux:heading>
                 <a href="{{ route('freelancer.applications.index') }}" wire:navigate
                     class="text-xs font-black text-primary-600 uppercase tracking-widest hover:underline">
                     {{ __('View All') }} →
@@ -178,16 +186,16 @@ new #[Title('My Dashboard')] class extends Component {
                 class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
                 @forelse ($this->recentApplications as $app)
                     <div wire:key="dash-app-{{ $app->id }}"
-                        class="p-4 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+                        class="p-3.5 sm:p-4 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
                         <div class="flex-1 min-w-0">
                             <p
-                                class="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-primary-600 transition-colors">
+                                class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-primary-600 transition-colors">
                                 {{ $app->task->title }}
                             </p>
                             <p class="text-[11px] text-slate-500 font-medium truncate flex items-center gap-1 mt-0.5">
                                 {{ __('Client:') }} {{ $app->task->customer->name }}
                             </p>
-                            <div class="flex items-center gap-2 mt-2">
+                            <div class="flex flex-wrap items-center gap-2 mt-1.5">
                                 <span class="text-[10px] font-black text-slate-700 dark:text-slate-300">
                                     ₱{{ number_format($app->proposed_amount) }}
                                 </span>
@@ -214,10 +222,10 @@ new #[Title('My Dashboard')] class extends Component {
                         </div>
                     </div>
                 @empty
-                    <div class="py-16 flex flex-col items-center justify-center text-center px-6">
-                        <flux:icon.paper-airplane class="size-10 text-slate-300 mb-4" />
-                        <p class="text-sm font-bold text-slate-500">{{ __('No applications sent') }}</p>
-                        <p class="text-[11px] text-slate-400 mt-1">
+                    <div class="py-12 sm:py-16 flex flex-col items-center justify-center text-center px-4">
+                        <flux:icon.paper-airplane class="size-8 sm:size-10 text-slate-300 mb-3" />
+                        <p class="text-xs sm:text-sm font-bold text-slate-500">{{ __('No applications sent') }}</p>
+                        <p class="text-[11px] text-slate-400 mt-1 max-w-xs">
                             {{ __('Your recent proposals and bids will appear here.') }}
                         </p>
                     </div>

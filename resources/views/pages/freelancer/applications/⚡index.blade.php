@@ -55,45 +55,45 @@ new #[Title('My Applications')] class extends Component {
     }
 }; ?>
 
-<div class="space-y-10 min-h-screen">
+<div class="space-y-6 sm:space-y-10 overflow-hidden min-h-screen">
     {{-- Hero Hub Header --}}
     <section
-        class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white shadow-2xl">
-        <div class="p-8 md:p-12 relative z-10">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-12">
+        class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
+        <div class="p-5 sm:p-8 md:p-12 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-12">
                 <div class="max-w-2xl">
-                    <div class="flex items-center gap-2 mb-4">
+                    <div class="flex items-center gap-2 mb-3">
                         <span
-                            class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest">
+                            class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
                             {{ __('Freelancer Hub') }}
                         </span>
                         <div class="h-1 w-1 rounded-full bg-secondary-500"></div>
                         <span class="text-xs opacity-80 font-medium">{{ __('Proposal Management') }}</span>
                     </div>
-                    <h1 class="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
+                    <h1 class="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
                         {{ __('Track Your') }} <span class="text-secondary-500">{{ __('Proposals.') }}</span>
                     </h1>
-                    <p class="mt-4 text-primary-50/80 text-base md:text-lg max-w-lg leading-relaxed">
+                    <p class="mt-2 sm:mt-4 text-primary-50/80 text-xs sm:text-base md:text-lg max-w-lg leading-relaxed">
                         {{ __('Monitor your active bids, review accepted offers, and manage pending applications easily.') }}
                     </p>
                 </div>
             </div>
         </div>
         <div
-            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-64 h-64 bg-primary-500/20 rounded-full blur-[80px]">
+            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px] pointer-events-none">
         </div>
         <div
-            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-48 h-48 bg-secondary-500/20 rounded-full blur-[60px]">
+            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-36 h-36 sm:w-48 sm:h-48 bg-secondary-500/20 rounded-full blur-[40px] sm:blur-[60px] pointer-events-none">
         </div>
     </section>
 
     {{-- Filter Tabs --}}
     <div
-        class="flex items-center gap-3 overflow-x-auto pb-4 border-b border-slate-100 dark:border-slate-800 custom-scrollbar">
+        class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800 scrollbar-none">
         @foreach (['all' => 'All', 'pending' => 'Pending', 'accepted' => 'Accepted', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn'] as $key => $label)
             <button wire:click="setTab('{{ $key }}')" @class([
-                'px-6 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap',
-                'bg-primary-600 text-white shadow-lg shadow-primary-500/20 scale-105' =>
+                'px-4 sm:px-6 py-2 sm:py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap',
+                'bg-primary-600 text-white shadow-md shadow-primary-500/20 scale-105' =>
                     $this->tab === $key,
                 'bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:bg-slate-900 dark:text-slate-400' =>
                     $this->tab !== $key,
@@ -103,8 +103,59 @@ new #[Title('My Applications')] class extends Component {
         @endforeach
     </div>
 
-    {{-- Applications Table --}}
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+    {{-- Mobile Card List (visible < md) --}}
+    <div class="block md:hidden space-y-3">
+        @forelse ($this->applications as $app)
+            <div wire:key="app-mob-{{ $app->id }}"
+                class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="space-y-1 min-w-0 flex-1">
+                        <flux:badge size="sm" class="bg-primary-50 text-primary-700 font-bold uppercase tracking-tighter text-[9px]">
+                            {{ $app->task->category->name }}
+                        </flux:badge>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm leading-snug break-words">
+                            {{ $app->task->title }}
+                        </h3>
+                    </div>
+                    <flux:badge size="sm" @class([
+                        'font-black uppercase tracking-widest text-[8px] px-2 py-0.5 shrink-0',
+                        'bg-amber-100 text-amber-700' => $app->status === ApplicationStatus::Pending,
+                        'bg-emerald-100 text-emerald-700' => $app->status === ApplicationStatus::Accepted,
+                        'bg-red-100 text-red-700' => $app->status === ApplicationStatus::Rejected,
+                        'bg-slate-100 text-slate-500' => $app->status === ApplicationStatus::Withdrawn,
+                    ])>
+                        {{ ucfirst($app->status->value) }}
+                    </flux:badge>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span class="font-black text-emerald-600 text-sm">₱{{ number_format($app->proposed_amount) }}</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">({{ $app->proposed_duration_days }} {{ __('Days') }})</span>
+                    </div>
+
+                    @if ($app->status === ApplicationStatus::Pending)
+                        <flux:button variant="subtle" size="sm" wire:click="confirmWithdraw({{ $app->id }})" icon="x-mark" class="text-xs text-red-600 font-bold">
+                            {{ __('Withdraw') }}
+                        </flux:button>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="py-12 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center px-4">
+                <flux:icon.magnifying-glass class="size-8 text-primary-500 mb-2" />
+                <flux:heading level="4" class="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                    {{ __('No proposals found') }}
+                </flux:heading>
+                <p class="text-[10px] font-bold tracking-widest uppercase text-slate-400">
+                    {{ __('You do not have any applications in this category.') }}
+                </p>
+            </div>
+        @endforelse
+    </div>
+
+    {{-- Desktop Table View (visible >= md) --}}
+    <div class="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -117,7 +168,7 @@ new #[Title('My Applications')] class extends Component {
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     @forelse ($this->applications as $app)
-                        <tr wire:key="app-{{ $app->id }}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+                        <tr wire:key="app-desk-{{ $app->id }}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
                             <td class="py-4 px-6">
                                 <div class="flex flex-col gap-1">
                                     <h3 class="font-bold text-slate-900 dark:text-white text-base group-hover:text-primary-600 transition-colors">
