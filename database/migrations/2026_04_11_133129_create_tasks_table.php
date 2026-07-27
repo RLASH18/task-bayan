@@ -18,8 +18,8 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->text('description');
-            $table->decimal('budget_min', 10, 2)->nullable();
-            $table->decimal('budget_max', 10, 2)->nullable();
+            $table->decimal('budget_min', 12, 2)->nullable();
+            $table->decimal('budget_max', 12, 2)->nullable();
             $table->integer('duration_days');
             $table->timestamp('deadline')->nullable();
             $table->string('location')->nullable();
