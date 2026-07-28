@@ -6,6 +6,7 @@ use App\Enums\AiModerationStatus;
 use App\Enums\ApplicationStatus;
 use App\Enums\TaskStatus;
 use App\Models\Task;
+use App\Models\TaskApplication;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\UserInteractionRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -169,11 +170,19 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         $completedTasks = $tasks->where('status', TaskStatus::Completed)->count();
         $totalApps = $tasks->sum('total_applications');
 
+        $totalSpent = TaskApplication::whereHas('task', fn ($q) => $q->where('client_id', $clientId))
+            ->whereIn('status', [ApplicationStatus::Accepted, ApplicationStatus::Completed])
+            ->sum('proposed_amount');
+
+        if ($totalSpent == 0 && $completedTasks > 0) {
+            $totalSpent = $tasks->where('status', TaskStatus::Completed)->sum('budget_max');
+        }
+
         return [
             'active_tasks' => $activeTasks,
             'total_applications' => $totalApps,
             'completed_tasks' => $completedTasks,
-            'total_spent' => 0, // Phase 2: payment integration
+            'total_spent' => (float) $totalSpent,
         ];
     }
 }
