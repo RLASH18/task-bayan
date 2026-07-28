@@ -144,10 +144,10 @@ new #[Title('Browse Tasks')] class extends Component {
     }
 }; ?>
 
-<div class="space-y-6 sm:space-y-10 min-h-screen overflow-hidden">
+<div class="space-y-6 sm:space-y-10 min-h-screen">
     {{-- Hero Hub Header --}}
     <section
-        class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
+        class="relative z-30 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
         <div class="p-5 sm:p-8 md:p-12 relative z-10">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-12">
                 <div class="max-w-2xl">
@@ -167,27 +167,67 @@ new #[Title('Browse Tasks')] class extends Component {
                     </p>
                 </div>
 
-                <div class="w-full lg:w-[380px] space-y-3">
+                <div class="w-full lg:w-[380px] space-y-3 relative z-20">
                     <flux:input wire:model.live.debounce.300ms="search" placeholder="Search for opportunities..."
                         icon="magnifying-glass"
-                        class="bg-white/10 backdrop-blur-md border-white/20 text-white placeholder:text-white/50 text-xs sm:text-sm" />
+                        class="!bg-white !text-slate-900 !placeholder-slate-400 !border-0 text-xs sm:text-sm rounded-xl shadow-lg focus-within:!ring-2 focus-within:!ring-[#F59E0B] focus-within:!border-[#F59E0B] [&_input]:!text-slate-900 [&_input]:!placeholder-slate-400 [&_input:focus]:!ring-2 [&_input:focus]:!ring-[#F59E0B] [&_input:focus]:!border-[#F59E0B] [&_svg]:!text-slate-400 font-medium" />
 
-                    <flux:select wire:model.live="category"
-                        class="bg-white/10 backdrop-blur-md border-white/20 text-white [&_select]:bg-transparent [&_select]:text-white focus-within:bg-primary-500/20 text-xs sm:text-sm">
-                        <flux:select.option value="">{{ __('All Categories') }}</flux:select.option>
-                        @foreach ($this->categories as $category)
-                            <flux:select.option :value="$category->slug">{{ $category->name }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
+                    {{-- Custom Category Dropdown with guaranteed Light Orange hover & active states --}}
+                    <div x-data="{ open: false }" class="relative w-full">
+                        <button @click="open = !open" @click.away="open = false" type="button"
+                            class="w-full flex items-center justify-between bg-white text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg border-0 ring-2 ring-transparent focus:outline-none focus:ring-2 focus:ring-[#F59E0B] hover:ring-2 hover:ring-[#F59E0B]/50 transition-all">
+                            <span class="truncate">
+                                @if (empty($category))
+                                    {{ __('All Categories') }}
+                                @else
+                                    {{ $this->categories->firstWhere('slug', $category)->name ?? __('All Categories') }}
+                                @endif
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                            class="absolute z-50 left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-2xl max-h-80 sm:max-h-96 overflow-y-auto overscroll-contain custom-scrollbar py-1 text-xs sm:text-sm">
+                            <button type="button" wire:click="$set('category', '')" @click="open = false"
+                                @class([
+                                    'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
+                                    'bg-[#FEF3C7] text-[#D97706] font-bold' => empty($category),
+                                    'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => !empty($category),
+                                ])>
+                                <span>{{ __('All Categories') }}</span>
+                                @if (empty($category))
+                                    <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                @endif
+                            </button>
+
+                            @foreach ($this->categories as $cat)
+                                <button type="button" wire:click="$set('category', '{{ $cat->slug }}')" @click="open = false"
+                                    @class([
+                                        'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
+                                        'bg-[#FEF3C7] text-[#D97706] font-bold' => $category === $cat->slug,
+                                        'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => $category !== $cat->slug,
+                                    ])>
+                                    <span>{{ $cat->name }}</span>
+                                    @if ($category === $cat->slug)
+                                        <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div
-            class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px] pointer-events-none">
-        </div>
-        <div
-            class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-36 h-36 sm:w-48 sm:h-48 bg-secondary-500/20 rounded-full blur-[40px] sm:blur-[60px] pointer-events-none">
+        <div class="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl pointer-events-none">
+            <div
+                class="absolute top-0 right-0 -translate-y-12 translate-x-12 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px]">
+            </div>
+            <div
+                class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-36 h-36 sm:w-48 sm:h-48 bg-secondary-500/20 rounded-full blur-[40px] sm:blur-[60px]">
+            </div>
         </div>
     </section>
 
@@ -196,7 +236,7 @@ new #[Title('Browse Tasks')] class extends Component {
 
         {{-- Left Panel: Condensed Task Stream --}}
         <div
-            class="w-full lg:w-[420px] space-y-4 shrink-0 overflow-y-auto lg:h-[calc(100vh-100px)] lg:sticky lg:top-4 pr-0 lg:pr-2 custom-scrollbar">
+            class="w-full lg:w-[420px] space-y-4 shrink-0 overflow-y-auto lg:h-[calc(100vh-100px)] lg:sticky lg:top-4 px-1.5 custom-scrollbar">
             <div class="px-1 mb-2">
                 <p class="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5 leading-none">
                     Opportunities Found</p>
@@ -260,13 +300,79 @@ new #[Title('Browse Tasks')] class extends Component {
                 @endforelse
             </div>
 
-            <div class="py-6">
-                {{ $this->tasks->links() }}
-            </div>
+            {{-- Custom Compact Livewire Pagination --}}
+            @if ($this->tasks->hasPages())
+                <div class="pt-6 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 dark:border-slate-800">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                        {{ __('Showing') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->tasks->firstItem() }}</span>-{{ $this->tasks->lastItem() }} {{ __('of') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->tasks->total() }}</span>
+                    </p>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        {{-- Previous Button --}}
+                        @if ($this->tasks->onFirstPage())
+                            <button disabled type="button"
+                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
+                                {{ __('Prev') }}
+                            </button>
+                        @else
+                            <button type="button" wire:click="previousPage('page')" wire:loading.attr="disabled"
+                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
+                                {{ __('Prev') }}
+                            </button>
+                        @endif
+
+                        {{-- Compact Max 3 Page Buttons Window --}}
+                        @php
+                            $currentPage = $this->tasks->currentPage();
+                            $lastPage = $this->tasks->lastPage();
+                            if ($lastPage <= 3) {
+                                $start = 1;
+                                $end = $lastPage;
+                            } elseif ($currentPage <= 2) {
+                                $start = 1;
+                                $end = 3;
+                            } elseif ($currentPage >= $lastPage - 1) {
+                                $start = $lastPage - 2;
+                                $end = $lastPage;
+                            } else {
+                                $start = $currentPage - 1;
+                                $end = $currentPage + 1;
+                            }
+                        @endphp
+
+                        @for ($p = $start; $p <= $end; $p++)
+                            @if ($p == $currentPage)
+                                <span
+                                    class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl bg-primary-600 text-white font-black text-xs shadow-md shadow-primary-500/20">
+                                    {{ $p }}
+                                </span>
+                            @else
+                                <button type="button" wire:click="gotoPage({{ $p }}, 'page')" wire:loading.attr="disabled"
+                                    class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all font-bold text-xs shadow-xs active:scale-95 disabled:opacity-50">
+                                    {{ $p }}
+                                </button>
+                            @endif
+                        @endfor
+
+                        {{-- Next Button --}}
+                        @if ($this->tasks->hasMorePages())
+                            <button type="button" wire:click="nextPage('page')" wire:loading.attr="disabled"
+                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
+                                {{ __('Next') }}
+                            </button>
+                        @else
+                            <button disabled type="button"
+                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
+                                {{ __('Next') }}
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Right Panel: Deep-Dive Detail View (Desktop View) --}}
-        <div class="hidden lg:block flex-1 w-full lg:sticky lg:top-4 lg:h-[calc(100vh-40px)]">
+        <div class="hidden lg:block flex-1 w-full lg:sticky lg:top-4 lg:h-[calc(100vh-100px)]">
             @if ($this->selectedTask)
                 <div
                     class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-sm flex flex-col h-full overflow-hidden">
@@ -320,7 +426,7 @@ new #[Title('Browse Tasks')] class extends Component {
                                 {{ __('Task details') }}
                             </h4>
 
-                            <div class="grid grid-cols-2 gap-4 pl-7">
+                            <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-1">
                                     <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">
                                         {{ __('Project Budget') }}</p>
@@ -356,14 +462,11 @@ new #[Title('Browse Tasks')] class extends Component {
                             <h4
                                 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
                                 {{ __('Full project description') }}</h4>
-                            <div
-                                class="prose dark:prose-invert prose-slate max-w-none text-slate-700 dark:text-slate-300 leading-relaxed text-sm pl-7 whitespace-pre-wrap">
-                                {{ $this->selectedTask->description }}
-                            </div>
+                            <div class="prose dark:prose-invert prose-slate max-w-none text-slate-700 dark:text-slate-300 leading-relaxed text-sm whitespace-pre-line">{{ trim($this->selectedTask->description) }}</div>
                         </section>
 
                         {{-- Footer Metadata --}}
-                        <div class="pt-6 border-t border-slate-100 dark:border-slate-800 opacity-60">
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 opacity-60">
                             <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">
                                 {{ __('Posted') }} {{ $this->selectedTask->created_at->diffForHumans() }}
                             </p>
@@ -405,9 +508,7 @@ new #[Title('Browse Tasks')] class extends Component {
 
                 <div class="space-y-1.5">
                     <h5 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Project Description') }}</h5>
-                    <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800 custom-scrollbar">
-                        {{ $this->selectedTask->description }}
-                    </div>
+                    <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line max-h-48 overflow-y-auto p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800 custom-scrollbar">{{ trim($this->selectedTask->description) }}</div>
                 </div>
 
                 <div class="pt-2 flex flex-col-reverse sm:flex-row gap-2 justify-end">

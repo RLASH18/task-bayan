@@ -81,10 +81,75 @@
 
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
-select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+select:focus[data-flux-control],
+[data-flux-control]:focus,
+[data-flux-select-button]:focus {
+    @apply outline-none !ring-2 !ring-[#F59E0B] !ring-offset-0;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.2s ease;
+}
+.custom-scrollbar:hover,
+.custom-scrollbar:focus-within,
+.custom-scrollbar:active {
+    scrollbar-color: rgba(148, 163, 184, 0.2) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+}
+.custom-scrollbar:hover::-webkit-scrollbar-thumb,
+.custom-scrollbar:focus-within::-webkit-scrollbar-thumb,
+.custom-scrollbar:active::-webkit-scrollbar-thumb,
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar::-webkit-scrollbar-thumb:active {
+    background: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Custom Dropdown Option Hover & Active Styles (Light Orange / Amber) */
+[data-flux-option]:hover,
+[data-flux-option][data-focus],
+[data-flux-option][data-selected],
+[data-flux-option][aria-selected="true"],
+[data-flux-menu-item]:hover,
+[data-flux-menu-item][data-focus],
+[data-flux-option]:focus,
+ui-option:hover,
+ui-option[data-focus],
+ui-option[data-selected],
+select option:hover,
+select option:focus,
+select option:active,
+select option:checked {
+    background: #FEF3C7 linear-gradient(0deg, #FEF3C7 0%, #FEF3C7 100%) !important;
+    background-color: #FEF3C7 !important;
+    color: #D97706 !important;
+    font-weight: 700 !important;
+}
+
+.dark [data-flux-option]:hover,
+.dark [data-flux-option][data-focus],
+.dark [data-flux-option][data-selected],
+.dark [data-flux-option][aria-selected="true"],
+.dark [data-flux-menu-item]:hover,
+.dark [data-flux-menu-item][data-focus],
+.dark [data-flux-option]:focus,
+.dark ui-option:hover,
+.dark ui-option[data-focus],
+.dark ui-option[data-selected] {
+    background: rgba(245, 158, 11, 0.25) linear-gradient(0deg, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.25) 100%) !important;
+    background-color: rgba(245, 158, 11, 0.25) !important;
+    color: #FBBF24 !important;
+    font-weight: 700 !important;
+}

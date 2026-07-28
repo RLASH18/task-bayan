@@ -64,20 +64,65 @@ new #[Title('Post a Task')] class extends Component {
 
     {{-- Creation Form --}}
     <flux:card
-        class="p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border-slate-200/60 dark:border-slate-800/60 shadow-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl">
+        class="p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border-slate-200/60 dark:border-slate-800/60 shadow-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl [&_input:focus]:!ring-[#F59E0B] [&_textarea:focus]:!ring-[#F59E0B] [&_select:focus]:!ring-[#F59E0B] [&_[data-flux-control]:focus]:!ring-[#F59E0B] [&_[data-flux-select-button]:focus]:!ring-[#F59E0B]">
         <form wire:submit="save" class="space-y-6 sm:space-y-8 md:space-y-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
                 <div class="col-span-full space-y-1.5 sm:space-y-2">
-                    <flux:select :label="__('Industry Category')" wire:model="form.category_id">
-                        <flux:select.option value="">{{ __('What type of project is this?') }}
-                        </flux:select.option>
-                        @foreach ($this->categories as $category)
-                            <flux:select.option value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
-                    <flux:description class="text-xs">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                        {{ __('Industry Category') }}
+                    </label>
+
+                    <div x-data="{ open: false }" class="relative w-full">
+                        <button @click="open = !open" @click.away="open = false" type="button"
+                            class="w-full flex items-center justify-between bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-medium text-xs sm:text-sm px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#F59E0B] focus:border-[#F59E0B] hover:border-[#F59E0B]/60 transition-all">
+                            <span class="truncate" :class="{ 'text-slate-400 dark:text-slate-500': !@js($form->category_id) }">
+                                @if (empty($form->category_id))
+                                    {{ __('What type of project is this?') }}
+                                @else
+                                    {{ $this->categories->firstWhere('id', $form->category_id)->name ?? __('What type of project is this?') }}
+                                @endif
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                            class="absolute z-50 left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xl max-h-64 overflow-y-auto overscroll-contain custom-scrollbar py-1 text-xs sm:text-sm">
+                            <button type="button" wire:click="$set('form.category_id', '')" @click="open = false"
+                                @class([
+                                    'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
+                                    'bg-[#FEF3C7] text-[#D97706] font-bold' => empty($form->category_id),
+                                    'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => !empty($form->category_id),
+                                ])>
+                                <span>{{ __('What type of project is this?') }}</span>
+                                @if (empty($form->category_id))
+                                    <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                @endif
+                            </button>
+
+                            @foreach ($this->categories as $category)
+                                <button type="button" wire:click="$set('form.category_id', {{ $category->id }})" @click="open = false"
+                                    @class([
+                                        'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
+                                        'bg-[#FEF3C7] text-[#D97706] font-bold' => (int) $form->category_id === (int) $category->id,
+                                        'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => (int) $form->category_id !== (int) $category->id,
+                                    ])>
+                                    <span>{{ $category->name }}</span>
+                                    @if ((int) $form->category_id === (int) $category->id)
+                                        <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    @error('form.category_id')
+                        <p class="text-xs text-red-600 dark:text-red-400 font-medium">{{ $message }}</p>
+                    @enderror
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
                         {{ __('Selecting the right category ensures your task reaches the right experts.') }}
-                    </flux:description>
+                    </p>
                 </div>
 
                 <div class="col-span-full">

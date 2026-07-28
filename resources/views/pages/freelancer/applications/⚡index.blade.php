@@ -89,7 +89,7 @@ new #[Title('My Applications')] class extends Component {
 
     {{-- Filter Tabs --}}
     <div
-        class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800 scrollbar-none">
+        class="flex items-center gap-2 sm:gap-3 overflow-x-auto px-1.5 pt-1.5 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800 custom-scrollbar">
         @foreach (['all' => 'All', 'pending' => 'Pending', 'accepted' => 'Accepted', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn'] as $key => $label)
             <button wire:click="setTab('{{ $key }}')" @class([
                 'px-4 sm:px-6 py-2 sm:py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap',
@@ -243,9 +243,73 @@ new #[Title('My Applications')] class extends Component {
         </div>
     </div>
 
+    {{-- Custom Compact Livewire Pagination --}}
     @if ($this->applications->hasPages())
-        <div class="py-6">
-            {{ $this->applications->links() }}
+        <div class="pt-6 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 dark:border-slate-800">
+            <p class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                {{ __('Showing') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->applications->firstItem() }}</span>-{{ $this->applications->lastItem() }} {{ __('of') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->applications->total() }}</span>
+            </p>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                {{-- Previous Button --}}
+                @if ($this->applications->onFirstPage())
+                    <button disabled type="button"
+                        class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
+                        {{ __('Prev') }}
+                    </button>
+                @else
+                    <button type="button" wire:click="previousPage('page')" wire:loading.attr="disabled"
+                        class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
+                        {{ __('Prev') }}
+                    </button>
+                @endif
+
+                {{-- Compact Max 3 Page Buttons Window --}}
+                @php
+                    $currentPage = $this->applications->currentPage();
+                    $lastPage = $this->applications->lastPage();
+                    if ($lastPage <= 3) {
+                        $start = 1;
+                        $end = $lastPage;
+                    } elseif ($currentPage <= 2) {
+                        $start = 1;
+                        $end = 3;
+                    } elseif ($currentPage >= $lastPage - 1) {
+                        $start = $lastPage - 2;
+                        $end = $lastPage;
+                    } else {
+                        $start = $currentPage - 1;
+                        $end = $currentPage + 1;
+                    }
+                @endphp
+
+                @for ($p = $start; $p <= $end; $p++)
+                    @if ($p == $currentPage)
+                        <span
+                            class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl bg-primary-600 text-white font-black text-xs shadow-md shadow-primary-500/20">
+                            {{ $p }}
+                        </span>
+                    @else
+                        <button type="button" wire:click="gotoPage({{ $p }}, 'page')" wire:loading.attr="disabled"
+                            class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all font-bold text-xs shadow-xs active:scale-95 disabled:opacity-50">
+                            {{ $p }}
+                        </button>
+                    @endif
+                @endfor
+
+                {{-- Next Button --}}
+                @if ($this->applications->hasMorePages())
+                    <button type="button" wire:click="nextPage('page')" wire:loading.attr="disabled"
+                        class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
+                        {{ __('Next') }}
+                    </button>
+                @else
+                    <button disabled type="button"
+                        class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
+                        {{ __('Next') }}
+                    </button>
+                @endif
+            </div>
         </div>
     @endif
 

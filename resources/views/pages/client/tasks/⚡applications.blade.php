@@ -93,12 +93,16 @@ new #[Title('Task Applications')] class extends Component {
     <section
         class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-slate-900 text-white">
         <div class="p-5 sm:p-8 md:p-12 relative z-10">
-            <div class="flex items-center gap-2 mb-3">
-                <flux:button variant="ghost" icon="chevron-left" class="text-white/80 hover:text-white"
-                    :href="route('client.tasks.index')" wire:navigate />
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-4 sm:mb-6">
+                <a href="{{ route('client.tasks.index') }}" wire:navigate
+                    class="group inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/20 hover:border-white/40 rounded-full text-xs font-bold text-white transition-all duration-300 shadow-sm hover:shadow-md">
+                    <flux:icon.chevron-left class="size-4 text-white/90 group-hover:-translate-x-1 transition-transform duration-300" />
+                    <span>{{ __('Back to Tasks') }}</span>
+                </a>
+                <div class="h-4 w-px bg-white/20 hidden sm:block"></div>
                 <span
-                    class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white">
-                    {{ __('Applicants') }}
+                    class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white shadow-sm border border-white/10">
+                    {{ __('Applicants Hub') }}
                 </span>
             </div>
             <h1 class="text-xl sm:text-2xl md:text-4xl font-extrabold leading-tight break-words">
