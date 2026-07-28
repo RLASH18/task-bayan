@@ -33,7 +33,12 @@ new #[Title('Task Applications')] class extends Component {
     #[Computed]
     public function applications()
     {
-        return app(TaskApplicationRepositoryInterface::class)->getForTask($this->taskId);
+        return app(TaskApplicationRepositoryInterface::class)
+            ->getForTask($this->taskId)
+            ->sortByDesc(function ($app) {
+                return ($app->status === ApplicationStatus::Accepted || $app->status === ApplicationStatus::Completed) ? 1 : 0;
+            })
+            ->values();
     }
 
     #[Computed]
@@ -72,9 +77,14 @@ new #[Title('Task Applications')] class extends Component {
 
     public function reject(int $id)
     {
+        if ($this->hasAcceptedApplication) {
+            Flux::toast(variant: 'danger', text: __('The position is already filled. You cannot decline applicants once a freelancer is hired.'));
+            return;
+        }
+
         app(TaskApplicationRepositoryInterface::class)->update($id, ['status' => ApplicationStatus::Rejected->value]);
 
-        Flux::toast(variant: 'warning', text: __('Application rejected.'));
+        Flux::toast(variant: 'warning', text: __('Application declined.'));
     }
 }; ?>
 
@@ -112,17 +122,17 @@ new #[Title('Task Applications')] class extends Component {
         {{-- Banner when an applicant has already been hired --}}
         @if ($this->hasAcceptedApplication && $this->acceptedApplication)
             <div
-                class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-                <div class="flex items-center gap-3.5">
+                class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-3 text-center sm:text-left shadow-sm">
+                <div class="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3.5 text-center sm:text-left">
                     <div
-                        class="size-9 sm:size-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-base sm:text-lg shrink-0">
+                        class="size-8 sm:size-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm sm:text-base shrink-0">
                         ✓
                     </div>
                     <div>
-                        <h4 class="font-bold text-emerald-900 dark:text-emerald-200 text-sm sm:text-base">
+                        <h4 class="font-bold text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm">
                             {{ __('Freelancer Hired!') }}
                         </h4>
-                        <p class="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
+                        <p class="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
                             {{ __('You have accepted') }} <strong
                                 class="font-bold text-emerald-950 dark:text-emerald-100">{{ $this->acceptedApplication->freelancer->name }}</strong>
                             {{ __('for this task. Other applications are now locked.') }}
@@ -130,7 +140,7 @@ new #[Title('Task Applications')] class extends Component {
                     </div>
                 </div>
                 <span
-                    class="px-3.5 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-[10px] sm:text-xs tracking-wider uppercase shrink-0 shadow-sm">
+                    class="px-3 py-1 bg-emerald-600 text-white font-bold rounded-lg text-[9px] sm:text-[10px] tracking-wider uppercase shrink-0 shadow-sm">
                     {{ __('Position Filled') }}
                 </span>
             </div>
@@ -140,38 +150,40 @@ new #[Title('Task Applications')] class extends Component {
             @forelse ($this->applications as $application)
                 @php
                     $firstName = explode(' ', trim($application->freelancer->name))[0];
+                    $isAccepted = $application->status === ApplicationStatus::Accepted || $application->status === ApplicationStatus::Completed;
+                    $isOtherWhenHired = $this->hasAcceptedApplication && ! $isAccepted;
                 @endphp
                 <flux:card wire:key="app-{{ $application->id }}"
-                    class="group relative bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-800/60 hover:shadow-lg transition-all duration-300 p-4 sm:p-6">
+                    class="group relative transition-all duration-300 p-4 sm:p-6 {{ $isAccepted ? 'bg-emerald-50/40 dark:bg-emerald-950/30 border-2 border-emerald-500/80 shadow-lg shadow-emerald-500/10 rounded-2xl' : ($isOtherWhenHired ? 'bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/40 opacity-70' : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-800/60 hover:shadow-lg') }}">
                     <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
                         {{-- Freelancer Profile Side --}}
                         <div class="flex-shrink-0 lg:w-64 space-y-4">
                             <div class="flex items-center gap-3.5">
                                 <flux:avatar initials="{{ $application->freelancer->initials() }}"
-                                    class="size-14 sm:size-16 bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold ring-2 ring-emerald-500/30" />
+                                    class="size-14 sm:size-16 {{ $isAccepted ? 'bg-emerald-600 ring-4 ring-emerald-500/30' : ($isOtherWhenHired ? 'bg-slate-400 dark:bg-slate-700' : 'bg-gradient-to-br from-emerald-500 to-teal-700') }} text-white font-bold" />
                                 <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">{{ $application->freelancer->name }}</h4>
+                                    <h4 class="font-bold {{ $isOtherWhenHired ? 'text-slate-600 dark:text-slate-400' : 'text-slate-900 dark:text-white' }} text-base">{{ $application->freelancer->name }}</h4>
                                     <p class="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wide font-medium">
                                         {{ __('Expert Freelancer') }}</p>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2">
-                                <div class="p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <div class="p-2.5 {{ $isAccepted ? 'bg-emerald-100/50 dark:bg-emerald-900/40 border-emerald-200/50' : ($isOtherWhenHired ? 'bg-slate-200/40 dark:bg-slate-800/30 border-slate-200/40' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-800') }} rounded-xl border">
                                     <p class="text-[10px] uppercase font-bold text-slate-400">{{ __('Bid') }}</p>
-                                    <p class="text-sm font-black text-primary-600 dark:text-primary-400">
+                                    <p class="text-sm font-black {{ $isAccepted ? 'text-emerald-700 dark:text-emerald-400' : ($isOtherWhenHired ? 'text-slate-500' : 'text-primary-600 dark:text-primary-400') }}">
                                         ₱{{ number_format($application->proposed_amount) }}</p>
                                 </div>
-                                <div class="p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <div class="p-2.5 {{ $isAccepted ? 'bg-emerald-100/50 dark:bg-emerald-900/40 border-emerald-200/50' : ($isOtherWhenHired ? 'bg-slate-200/40 dark:bg-slate-800/30 border-slate-200/40' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-800') }} rounded-xl border">
                                     <p class="text-[10px] uppercase font-bold text-slate-400">{{ __('Days') }}</p>
-                                    <p class="text-sm font-black text-slate-900 dark:text-white">
+                                    <p class="text-sm font-black {{ $isOtherWhenHired ? 'text-slate-500' : 'text-slate-900 dark:text-white' }}">
                                         {{ $application->proposed_duration_days }}</p>
                                 </div>
                             </div>
 
                             {{-- Action Buttons --}}
                             <div class="space-y-2 pt-1">
-                                @if ($application->status === ApplicationStatus::Accepted || $application->status === ApplicationStatus::Completed)
+                                @if ($isAccepted)
                                     <div
                                         class="w-full py-2.5 bg-emerald-600 text-white font-bold text-center rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -184,10 +196,15 @@ new #[Title('Task Applications')] class extends Component {
                                         class="w-full font-bold rounded-xl text-xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
                                         {{ __('Message') }} {{ $firstName }}
                                     </flux:button>
+                                @elseif ($application->status === ApplicationStatus::Rejected)
+                                    <div
+                                        class="w-full py-2 bg-slate-200/60 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 font-bold text-center rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-300/40 dark:border-slate-700/40 cursor-not-allowed">
+                                        {{ __('Declined') }}
+                                    </div>
                                 @elseif ($application->status === ApplicationStatus::Pending)
                                     @if ($this->hasAcceptedApplication)
                                         <button disabled type="button"
-                                            class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-not-allowed border border-slate-200 dark:border-slate-700">
+                                            class="w-full py-2.5 bg-slate-200/70 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-not-allowed border border-slate-300/50 dark:border-slate-700/50">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                                                 stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -195,11 +212,6 @@ new #[Title('Task Applications')] class extends Component {
                                             </svg>
                                             {{ __('Position Filled') }}
                                         </button>
-                                        <flux:button variant="ghost"
-                                            class="text-slate-400 hover:text-red-500 w-full text-xs"
-                                            wire:click="reject({{ $application->id }})" icon="x-mark">
-                                            {{ __('Decline') }}
-                                        </flux:button>
                                     @else
                                         <flux:button variant="primary"
                                             class="bg-primary-600 hover:bg-primary-700 text-white font-bold w-full rounded-xl text-xs"
@@ -222,27 +234,38 @@ new #[Title('Task Applications')] class extends Component {
                         </div>
 
                         {{-- Proposal Content --}}
-                        <div class="flex-grow space-y-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+                        <div class="flex-grow flex flex-col space-y-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
                             <div class="flex items-center justify-between">
-                                <flux:badge size="sm"
-                                    class="bg-secondary-50 text-secondary-600 border-secondary-100 font-bold px-3 py-1 uppercase tracking-tighter text-[10px]">
-                                    {{ ucfirst($application->status->value) }}
-                                </flux:badge>
+                                @if ($isAccepted)
+                                    <flux:badge size="sm"
+                                        class="bg-emerald-600 text-white font-bold px-3 py-1 uppercase tracking-tighter text-[10px]">
+                                        ✓ {{ __('Hired') }}
+                                    </flux:badge>
+                                @elseif ($isOtherWhenHired)
+                                    <flux:badge size="sm"
+                                        class="bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-700 font-bold px-3 py-1 uppercase tracking-tighter text-[10px]">
+                                        {{ __('Position Filled') }}
+                                    </flux:badge>
+                                @else
+                                    <flux:badge size="sm"
+                                        class="bg-secondary-50 text-secondary-600 border-secondary-100 font-bold px-3 py-1 uppercase tracking-tighter text-[10px]">
+                                        {{ ucfirst($application->status->value) }}
+                                    </flux:badge>
+                                @endif
                                 <span
                                     class="text-slate-400 text-xs font-medium">{{ $application->created_at->diffForHumans() }}</span>
                             </div>
 
                             <div
-                                class="bg-primary-50/30 dark:bg-primary-950/20 p-4 sm:p-6 rounded-2xl border border-primary-100/50 dark:border-primary-900/30 relative overflow-hidden">
+                                class="flex-1 flex flex-col justify-start {{ $isAccepted ? 'bg-emerald-100/40 dark:bg-emerald-950/40 border-emerald-200/60 dark:border-emerald-800/40' : ($isOtherWhenHired ? 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/40 dark:border-slate-700/40' : 'bg-primary-50/30 dark:bg-primary-950/20 border-primary-100/50 dark:border-primary-900/30') }} p-4 sm:p-6 rounded-2xl border relative overflow-hidden">
                                 <div class="absolute top-0 right-0 p-4 opacity-10">
-                                    <flux:icon.chat-bubble-bottom-center-text class="size-12 text-primary-500" />
+                                    <flux:icon.chat-bubble-bottom-center-text class="size-12 {{ $isAccepted ? 'text-emerald-600' : 'text-primary-500' }}" />
                                 </div>
                                 <h5
-                                    class="text-xs font-bold text-primary-700 dark:text-primary-400 uppercase tracking-widest mb-2 sm:mb-3 flex items-center gap-1.5">
+                                    class="text-xs font-bold {{ $isAccepted ? 'text-emerald-800 dark:text-emerald-300' : ($isOtherWhenHired ? 'text-slate-500' : 'text-primary-700 dark:text-primary-400') }} uppercase tracking-widest flex items-center gap-1.5 mb-1">
                                     {{ __('Cover Letter') }}
                                 </h5>
-                                <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed italic whitespace-pre-wrap">
-                                    "{{ trim($application->cover_letter) }}"</p>
+                                <p class="my-auto {{ $isOtherWhenHired ? 'text-slate-500 dark:text-slate-400' : 'text-slate-600 dark:text-slate-300' }} text-xs sm:text-sm leading-relaxed italic whitespace-pre-line">"{{ trim($application->cover_letter) }}"</p>
                             </div>
                         </div>
                     </div>
