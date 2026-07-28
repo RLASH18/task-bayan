@@ -31,7 +31,7 @@
                     <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-2 tracking-tight">
                         {{ $task->title }}</h1>
                     <div class="text-lg text-slate-700 dark:text-slate-300 mb-4 font-medium">
-                        {{ $task->customer->name ?? __('Client') }} &bull; {{ $task->location ?? __('Remote') }}</div>
+                        {{ $task->client->name ?? __('Client') }} &bull; {{ $task->location ?? __('Remote') }}</div>
 
                     <div class="flex flex-wrap gap-2 mb-6">
                         <span
@@ -66,7 +66,7 @@
                                     class="flex-1 bg-primary-600 text-white font-bold py-3.5 px-6 rounded-xl hover:bg-primary-700 transition-colors shadow-md text-center">Apply
                                     Now</a>
                             @else
-                                <a href="{{ route('customer.tasks.index') }}"
+                                <a href="{{ route('client.tasks.index') }}"
                                     class="flex-1 bg-primary-600 text-white font-bold py-3.5 px-6 rounded-xl hover:bg-primary-700 transition-colors shadow-md text-center">My
                                     Tasks Dashboard</a>
                             @endif
@@ -97,13 +97,13 @@
                         <div class="flex items-center gap-3 mb-4">
                             <div
                                 class="w-12 h-12 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full flex items-center justify-center font-bold text-xl">
-                                {{ strtoupper(substr($task->customer->name ?? 'C', 0, 1)) }}
+                                {{ strtoupper(substr($task->client->name ?? 'C', 0, 1)) }}
                             </div>
                             <div>
                                 <h4 class="font-bold text-slate-900 dark:text-white">
-                                    {{ $task->customer->name ?? __('Client') }}</h4>
+                                    {{ $task->client->name ?? __('Client') }}</h4>
                                 <p class="text-sm text-slate-500">Member since
-                                    {{ $task->customer->created_at ? $task->customer->created_at->format('Y') : date('Y') }}
+                                    {{ $task->client->created_at ? $task->client->created_at->format('Y') : date('Y') }}
                                 </p>
                             </div>
                         </div>

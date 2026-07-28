@@ -25,17 +25,17 @@ class DatabaseSeeder extends Seeder
         );
 
         User::firstOrCreate(
-            ['email' => 'customer@example.com'],
+            ['email' => 'client@example.com'],
             [
-                'name' => 'Ryan Customer',
+                'name' => 'Ryan Client',
                 'password' => 'password',
-                'user_type' => UserType::Customer,
+                'user_type' => UserType::Client,
                 'email_verified_at' => now(),
             ]
         );
 
-        // Create additional sample users (15 customers, 25 freelancers)
-        User::factory(15)->customer()->create();
+        // Create additional sample users (15 clients, 25 freelancers)
+        User::factory(15)->client()->create();
         User::factory(25)->freelancer()->create();
 
         // Call modular seeders in sequence

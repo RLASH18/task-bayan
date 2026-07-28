@@ -43,9 +43,9 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
     public function requestExtension(int $id, int $freelancerId, int $days, string $reason): bool;
 
     /**
-     * Get the most recent non-withdrawn applications across all tasks owned by a customer.
+     * Get the most recent non-withdrawn applications across all tasks owned by a client.
      */
-    public function getRecentForCustomer(int $customerId, int $limit = 5): Collection;
+    public function getRecentForClient(int $clientId, int $limit = 5): Collection;
 
     /**
      * Get aggregated dashboard stats for a freelancer.

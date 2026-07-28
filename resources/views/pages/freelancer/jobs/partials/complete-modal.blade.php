@@ -2,7 +2,7 @@
     <div class="space-y-1">
         <flux:heading size="lg" class="font-bold text-slate-900 dark:text-white">{{ __('Submit Deliverables') }}</flux:heading>
         <flux:subheading class="text-xs text-slate-500 dark:text-slate-400">
-            {{ __('Add final notes for customer. Customer will review work.') }}
+            {{ __('Add final notes for client. Client will review work.') }}
         </flux:subheading>
     </div>
 

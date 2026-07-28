@@ -48,7 +48,7 @@ class TaskController extends Controller
             abort(404);
         }
 
-        $task->load(['category', 'customer']);
+        $task->load(['category', 'client']);
 
         return view('pages.tasks.show', compact('task'));
     }

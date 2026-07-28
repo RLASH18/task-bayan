@@ -10,7 +10,7 @@
                             {{ $task->title }}</h2>
                     </div>
                     <p class="text-slate-600 dark:text-slate-400 text-sm font-medium mb-3">
-                        {{ $task->customer->name ?? __('Client') }} &bull;
+                        {{ $task->client->name ?? __('Client') }} &bull;
                         {{ $task->location ?? __('Remote') }}
                     </p>
 

@@ -57,7 +57,7 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
         return $this->query()
             ->where('freelancer_id', $freelancerId)
             ->where('status', ApplicationStatus::Accepted)
-            ->with('task.customer')
+            ->with('task.client')
             ->latest()
             ->paginate($perPage);
     }
@@ -86,10 +86,10 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ]) > 0;
     }
 
-    public function getRecentForCustomer(int $customerId, int $limit = 5): Collection
+    public function getRecentForClient(int $clientId, int $limit = 5): Collection
     {
         return $this->query()
-            ->whereHas('task', fn ($q) => $q->where('customer_id', $customerId))
+            ->whereHas('task', fn ($q) => $q->where('client_id', $clientId))
             ->with(['task:id,title,budget_min,budget_max', 'freelancer:id,name'])
             ->where('status', '!=', ApplicationStatus::Withdrawn)
             ->latest()
@@ -125,7 +125,7 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
     {
         return $this->query()
             ->where('freelancer_id', $freelancerId)
-            ->with(['task:id,title,budget_min,budget_max,customer_id', 'task.customer:id,name'])
+            ->with(['task:id,title,budget_min,budget_max,client_id', 'task.client:id,name'])
             ->latest()
             ->limit($limit)
             ->get();

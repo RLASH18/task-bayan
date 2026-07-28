@@ -19,7 +19,7 @@ new #[Title('My Dashboard')] class extends Component {
     public function activeTasks()
     {
         return app(TaskRepositoryInterface::class)
-            ->getForCustomer(auth()->id())
+            ->getForClient(auth()->id())
             ->whereIn('status', [TaskStatus::Open, TaskStatus::InProgress])
             ->take(4);
     }
@@ -27,7 +27,7 @@ new #[Title('My Dashboard')] class extends Component {
     #[Computed]
     public function recentApplications()
     {
-        return app(TaskApplicationRepositoryInterface::class)->getRecentForCustomer(auth()->id(), 5);
+        return app(TaskApplicationRepositoryInterface::class)->getRecentForClient(auth()->id(), 5);
     }
 }; ?>
 
@@ -39,7 +39,7 @@ new #[Title('My Dashboard')] class extends Component {
             <div class="flex items-center gap-2 mb-3">
                 <span
                     class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
-                    {{ __('Customer Hub') }}
+                    {{ __('Client Hub') }}
                 </span>
                 <div class="h-1 w-1 rounded-full bg-secondary-500"></div>
                 <span class="text-xs opacity-80 font-medium">{{ __('Dashboard') }}</span>
@@ -160,7 +160,7 @@ new #[Title('My Dashboard')] class extends Component {
                         {{ $this->activeTasks->count() }}
                     </span>
                 </flux:heading>
-                <a href="{{ route('customer.tasks.index') }}" wire:navigate
+                <a href="{{ route('client.tasks.index') }}" wire:navigate
                     class="text-xs font-black text-primary-600 uppercase tracking-widest hover:underline">
                     {{ __('View All') }} →
                 </a>
@@ -186,7 +186,7 @@ new #[Title('My Dashboard')] class extends Component {
                                     {{ $task->title }}
                                 </flux:heading>
                                 <div class="flex items-center gap-4 pt-1">
-                                    <a href="{{ route('customer.tasks.applications', $task->id) }}" wire:navigate
+                                    <a href="{{ route('client.tasks.applications', $task->id) }}" wire:navigate
                                         class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 hover:text-primary-600 transition-colors">
                                         <flux:icon.users variant="mini" class="size-3.5" />
                                         {{ $task->applications_count ?? 0 }} {{ __('APPS') }}
@@ -215,7 +215,7 @@ new #[Title('My Dashboard')] class extends Component {
                         </flux:heading>
                         <flux:button size="sm" variant="primary"
                             class="mt-4 bg-primary-600 text-white rounded-xl px-5 font-bold"
-                            :href="route('customer.tasks.create')" wire:navigate>
+                            :href="route('client.tasks.create')" wire:navigate>
                             {{ __('Post a Task') }}
                         </flux:button>
                     </div>
@@ -268,7 +268,7 @@ new #[Title('My Dashboard')] class extends Component {
                             </div>
                         </div>
 
-                        <a href="{{ route('customer.tasks.applications', $app->task_id) }}" wire:navigate
+                        <a href="{{ route('client.tasks.applications', $app->task_id) }}" wire:navigate
                             class="text-primary-400 hover:text-primary-600 transition-colors flex-shrink-0 mt-1">
                             <flux:icon.arrow-right variant="mini" class="size-4" />
                         </a>

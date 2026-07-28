@@ -19,7 +19,7 @@ test('users can authenticate using the login screen', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('customer.dashboard', absolute: false));
+        ->assertRedirect(route('client.dashboard', absolute: false));
 
     $this->assertAuthenticated();
 });

@@ -25,7 +25,7 @@ class TaskFactory extends Factory
         $budgetMax = $budgetMin + fake()->numberBetween(2000, 25000);
 
         return [
-            'customer_id' => User::factory()->customer(),
+            'client_id' => User::factory()->client(),
             'category_id' => Category::factory(),
             'title' => fake()->sentence(6),
             'description' => fake()->paragraphs(3, true),

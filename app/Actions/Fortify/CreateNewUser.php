@@ -29,7 +29,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
-            'user_type' => UserType::Customer,
+            'user_type' => UserType::Client,
         ]);
     }
 }

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'customer_id',
+    'client_id',
     'category_id',
     'title',
     'description',
@@ -42,11 +42,11 @@ class Task extends Model
     }
 
     /**
-     * Get the customer that owns the task.
+     * Get the client that owns the task.
      */
-    public function customer(): BelongsTo
+    public function client(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'customer_id');
+        return $this->belongsTo(User::class, 'client_id');
     }
 
     /**

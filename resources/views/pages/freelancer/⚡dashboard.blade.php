@@ -193,7 +193,7 @@ new #[Title('My Dashboard')] class extends Component {
                                 {{ $app->task->title }}
                             </p>
                             <p class="text-[11px] text-slate-500 font-medium truncate flex items-center gap-1 mt-0.5">
-                                {{ __('Client:') }} {{ $app->task->customer->name }}
+                                {{ __('Client:') }} {{ $app->task->client->name }}
                             </p>
                             <div class="flex flex-wrap items-center gap-2 mt-1.5">
                                 <span class="text-[10px] font-black text-slate-700 dark:text-slate-300">

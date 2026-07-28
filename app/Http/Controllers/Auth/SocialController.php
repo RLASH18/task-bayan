@@ -58,7 +58,7 @@ class SocialController extends Controller
                     'email_verified_at' => now(),
                     'password' => Hash::make(Str::random(32)),
                     $idColumn => $socialUser->getId(),
-                    'user_type' => UserType::Customer,
+                    'user_type' => UserType::Client,
                 ]);
             }
         }

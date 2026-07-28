@@ -11,7 +11,7 @@ new #[Title('My Tasks')] class extends Component {
     #[Computed]
     public function tasks()
     {
-        return app(TaskRepositoryInterface::class)->getForCustomer(auth()->id());
+        return app(TaskRepositoryInterface::class)->getForClient(auth()->id());
     }
 }; ?>
 
@@ -25,7 +25,7 @@ new #[Title('My Tasks')] class extends Component {
                     <div class="flex items-center gap-2 mb-3">
                         <span
                             class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
-                            {{ __('Customer Hub') }}
+                            {{ __('Client Hub') }}
                         </span>
                         <div class="h-1 w-1 rounded-full bg-secondary-500"></div>
                         <span class="text-xs opacity-80 font-medium">{{ __('Task Management') }}</span>
@@ -40,7 +40,7 @@ new #[Title('My Tasks')] class extends Component {
                 <div class="flex-shrink-0 flex w-full sm:w-auto">
                     <flux:button variant="primary"
                         class="w-full sm:w-auto bg-secondary-500 hover:bg-secondary-600 border-none shadow-lg shadow-secondary-500/20 text-white px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-105 flex items-center justify-center gap-2"
-                        :href="route('customer.tasks.create')" wire:navigate icon="plus">
+                        :href="route('client.tasks.create')" wire:navigate icon="plus">
                         {{ __('Post New Task') }}
                     </flux:button>
                 </div>
@@ -129,7 +129,7 @@ new #[Title('My Tasks')] class extends Component {
                             class="pt-3 sm:pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <div class="flex items-center gap-3 sm:gap-4">
                                 <flux:tooltip content="{{ __('See applications for this task') }}">
-                                    <a href="{{ route('customer.tasks.applications', $task->id) }}" wire:navigate
+                                    <a href="{{ route('client.tasks.applications', $task->id) }}" wire:navigate
                                         class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 transition-colors hover:text-primary-600 group/link">
                                         <flux:icon.users variant="mini"
                                             class="size-3.5 group-hover/link:animate-pulse" />
@@ -163,7 +163,7 @@ new #[Title('My Tasks')] class extends Component {
                     </flux:subheading>
                     <flux:button variant="primary"
                         class="bg-primary-600 hover:bg-primary-700 text-white rounded-xl px-6 py-3 font-bold"
-                        :href="route('customer.tasks.create')" wire:navigate>
+                        :href="route('client.tasks.create')" wire:navigate>
                         {{ __('Get Started') }}
                     </flux:button>
                 </div>

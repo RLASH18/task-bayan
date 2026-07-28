@@ -17,14 +17,14 @@ class TaskSeeder extends Seeder
      */
     public function run(): void
     {
-        $customers = User::where('user_type', UserType::Customer)->get();
+        $clients = User::where('user_type', UserType::Client)->get();
         $categories = Category::all();
 
-        if ($customers->isEmpty() || $categories->isEmpty()) {
+        if ($clients->isEmpty() || $categories->isEmpty()) {
             return;
         }
 
-        $mainCustomer = User::where('email', 'customer@example.com')->first() ?? $customers->first();
+        $mainClient = User::where('email', 'client@example.com')->first() ?? $clients->first();
 
         $sampleTasks = [
             [
@@ -140,12 +140,12 @@ class TaskSeeder extends Seeder
             ],
         ];
 
-        // Seed curated tasks specifically for customer@example.com
+        // Seed curated tasks specifically for client@example.com
         foreach ($sampleTasks as $taskData) {
             $category = $categories->firstWhere('name', $taskData['category']) ?? $categories->random();
 
             Task::create([
-                'customer_id' => $mainCustomer->id,
+                'client_id' => $mainClient->id,
                 'category_id' => $category->id,
                 'title' => $taskData['title'],
                 'description' => $taskData['description'],
@@ -161,15 +161,15 @@ class TaskSeeder extends Seeder
             ]);
         }
 
-        // Seed 40+ additional tasks distributed across all customers (including customer@example.com)
+        // Seed 40+ additional tasks distributed across all clients (including client@example.com)
         for ($i = 0; $i < 42; $i++) {
-            $customer = ($i % 3 === 0) ? $mainCustomer : $customers->random();
+            $client = ($i % 3 === 0) ? $mainClient : $clients->random();
             $category = $categories->random();
 
             $isOpen = $i < 34;
 
             Task::factory()->create([
-                'customer_id' => $customer->id,
+                'client_id' => $client->id,
                 'category_id' => $category->id,
                 'status' => $isOpen ? TaskStatus::Open : fake()->randomElement([TaskStatus::InProgress, TaskStatus::Pending, TaskStatus::Completed]),
                 'ai_moderation_status' => $isOpen ? AiModerationStatus::Approved : AiModerationStatus::Pending,

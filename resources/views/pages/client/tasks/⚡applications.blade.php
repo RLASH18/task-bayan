@@ -19,7 +19,7 @@ new #[Title('Task Applications')] class extends Component {
         // Ensure user owns this task
         $task = app(TaskRepositoryInterface::class)->find($id);
 
-        if (! $task || $task->customer_id !== auth()->id()) {
+        if (! $task || $task->client_id !== auth()->id()) {
             abort(403);
         }
     }
@@ -85,7 +85,7 @@ new #[Title('Task Applications')] class extends Component {
         <div class="p-5 sm:p-8 md:p-12 relative z-10">
             <div class="flex items-center gap-2 mb-3">
                 <flux:button variant="ghost" icon="chevron-left" class="text-white/80 hover:text-white"
-                    :href="route('customer.tasks.index')" wire:navigate />
+                    :href="route('client.tasks.index')" wire:navigate />
                 <span
                     class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white">
                     {{ __('Applicants') }}

@@ -11,7 +11,7 @@
     {{-- Navigation --}}
     <x-public-nav />
 
-    {{-- For Customers Section --}}
+    {{-- For Clients Section --}}
     <section class="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center overflow-hidden">
         <!-- Left: Content -->
         <div>
@@ -21,7 +21,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
-                For Customers
+                For Clients
             </div>
 
             <h2 class="text-4xl md:text-5xl font-extrabold mb-12 text-slate-900 dark:text-white leading-tight"
@@ -226,7 +226,7 @@
                     <div>
                         <h3 class="text-xl font-bold mb-2 text-slate-900 dark:text-white">Submit winning proposals</h3>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Write tailored cover letters, set
-                            your rates, and chat with customers in real-time to secure the job.</p>
+                            your rates, and chat with clients in real-time to secure the job.</p>
                     </div>
                 </div>
 
@@ -280,7 +280,7 @@
                     </span>
                 </summary>
                 <div class="px-6 pb-6 text-slate-600 dark:text-slate-400 leading-relaxed">
-                    <p>When a contract starts, the customer deposits funds into an escrow account. These funds are
+                    <p>When a contract starts, the client deposits funds into an escrow account. These funds are
                         securely held and only released to the freelancer once the agreed-upon work is approved,
                         protecting both parties.</p>
                 </div>
@@ -302,7 +302,7 @@
                 </summary>
                 <div class="px-6 pb-6 text-slate-600 dark:text-slate-400 leading-relaxed">
                     <p>Posting tasks and applying to jobs is completely free! Freelancers keep 100% of their earnings.
-                        Only standard payment gateway processing fees apply when customers fund a project.</p>
+                        Only standard payment gateway processing fees apply when clients fund a project.</p>
                 </div>
             </details>
 

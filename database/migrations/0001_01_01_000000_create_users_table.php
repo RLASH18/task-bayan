@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('google_id')->nullable()->unique();
             $table->string('facebook_id')->nullable()->unique();
-            $table->string('user_type')->default(UserType::Customer);
+            $table->string('user_type')->default(UserType::Client);
             $table->rememberToken();
             $table->timestamps();
         });

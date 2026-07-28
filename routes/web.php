@@ -13,7 +13,7 @@ Route::get('oauth/redirect/{provider}', [SocialController::class, 'redirect'])->
 Route::get('oauth/{provider}/callback', [SocialController::class, 'callback'])->name('oauth.callback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    require __DIR__.'/groups/customer.php';
+    require __DIR__.'/groups/client.php';
     require __DIR__.'/groups/freelancer.php';
 });
 

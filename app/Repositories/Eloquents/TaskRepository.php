@@ -17,10 +17,10 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         parent::__construct($task);
     }
 
-    public function getForCustomer(int $customerId): Collection
+    public function getForClient(int $clientId): Collection
     {
         return $this->query()
-            ->where('customer_id', $customerId)
+            ->where('client_id', $clientId)
             ->with('category')
             ->withCount(['applications' => function ($query) {
                 $query->where('status', '!=', ApplicationStatus::Withdrawn);
@@ -34,7 +34,7 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         $query = $this->query()
             ->where('status', TaskStatus::Open)
             ->where('ai_moderation_status', AiModerationStatus::Approved)
-            ->with(['category', 'customer']);
+            ->with(['category', 'client']);
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
@@ -80,10 +80,10 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         return $query->latest()->paginate(10);
     }
 
-    public function getDashboardStats(int $customerId): array
+    public function getDashboardStats(int $clientId): array
     {
         $tasks = $this->query()
-            ->where('customer_id', $customerId)
+            ->where('client_id', $clientId)
             ->withCount([
                 'applications as total_applications',
                 'applications as active_applications' => fn ($q) => $q->where('status', '!=', ApplicationStatus::Withdrawn),

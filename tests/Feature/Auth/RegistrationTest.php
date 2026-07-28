@@ -21,7 +21,7 @@ test('new users can register', function () {
     ]);
 
     $response->assertSessionHasNoErrors()
-        ->assertRedirect(route('customer.dashboard', absolute: false));
+        ->assertRedirect(route('client.dashboard', absolute: false));
 
     $this->assertAuthenticated();
 });

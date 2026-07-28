@@ -64,7 +64,7 @@ class ModerateTaskWithAiJob implements ShouldQueue
     }
 
     /**
-     * Approve the task and notify the customer.
+     * Approve the task and notify the client.
      */
     protected function approveTask(string $notes): void
     {
@@ -76,9 +76,9 @@ class ModerateTaskWithAiJob implements ShouldQueue
             'ai_moderation_notes' => $notes,
         ]);
 
-        if ($this->task->customer?->email) {
+        if ($this->task->client?->email) {
             try {
-                Mail::to($this->task->customer->email)->send(new TaskApprovedMail($this->task));
+                Mail::to($this->task->client->email)->send(new TaskApprovedMail($this->task));
             } catch (\Throwable $e) {
                 Log::error("Failed to send TaskApprovedMail for task ID {$this->task->id}: " . $e->getMessage());
             }
@@ -86,7 +86,7 @@ class ModerateTaskWithAiJob implements ShouldQueue
     }
 
     /**
-     * Reject the task and notify the customer with the reason.
+     * Reject the task and notify the client with the reason.
      */
     protected function rejectTask(string $reason): void
     {
@@ -99,9 +99,9 @@ class ModerateTaskWithAiJob implements ShouldQueue
             'rejection_reason' => $reason,
         ]);
 
-        if ($this->task->customer?->email) {
+        if ($this->task->client?->email) {
             try {
-                Mail::to($this->task->customer->email)->send(new TaskRejectedMail($this->task, $reason));
+                Mail::to($this->task->client->email)->send(new TaskRejectedMail($this->task, $reason));
             } catch (\Throwable $e) {
                 Log::error("Failed to send TaskRejectedMail for task ID {$this->task->id}: " . $e->getMessage());
             }

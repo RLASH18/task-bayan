@@ -18,7 +18,7 @@
                             </span>
                         </div>
                         <span class="text-[10px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">
-                            {{ auth()->user()->user_type->value === 'customer' ? __('Customer Portal') : __('Freelancer Hub') }}
+                            {{ auth()->user()->user_type->value === 'client' ? __('Client Portal') : __('Freelancer Hub') }}
                         </span>
                     </div>
                 </a>
@@ -37,11 +37,11 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
-                    @if (auth()->user()->user_type === \App\Enums\UserType::Customer)
+                    @if (auth()->user()->user_type === \App\Enums\UserType::Client)
                         <flux:sidebar.item 
                             icon="briefcase" 
-                            :href="route('customer.tasks.index')" 
-                            :current="request()->routeIs('customer.tasks.*')" 
+                            :href="route('client.tasks.index')" 
+                            :current="request()->routeIs('client.tasks.*')" 
                             wire:navigate
                             class="rounded-xl font-semibold transition-all duration-200 data-[current]:bg-emerald-500/10 data-[current]:text-emerald-600 dark:data-[current]:bg-emerald-500/15 dark:data-[current]:text-emerald-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50">
                             {{ __('My Tasks') }}

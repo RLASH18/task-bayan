@@ -204,10 +204,10 @@ new #[Title('Browse Tasks')] class extends Component {
 
                         <div class="space-y-3">
                             <div class="flex items-start gap-3">
-                                {{-- Customer Avatar --}}
+                                {{-- Client Avatar --}}
                                 <div
                                     class="shrink-0 size-10 sm:size-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-sm sm:text-lg font-black text-white shadow-md group-hover:scale-105 transition-transform">
-                                    {{ substr($task->customer->name, 0, 1) }}
+                                    {{ substr($task->client->name, 0, 1) }}
                                 </div>
 
                                 <div class="flex-1 min-w-0 pr-2">
@@ -218,7 +218,7 @@ new #[Title('Browse Tasks')] class extends Component {
                                     <div class="space-y-0.5">
                                         <p
                                             class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-tighter truncate">
-                                            {{ $task->customer->name }}</p>
+                                            {{ $task->client->name }}</p>
                                         <p
                                             class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest truncate">
                                             {{ $task->location ?? __('Remote') }}</p>
@@ -268,7 +268,7 @@ new #[Title('Browse Tasks')] class extends Component {
                                 </h2>
                                 <div class="flex items-center flex-wrap gap-2 text-sm">
                                     <span
-                                        class="text-primary-600 font-bold hover:underline cursor-pointer tracking-tight">{{ $this->selectedTask->customer->name }}</span>
+                                        class="text-primary-600 font-bold hover:underline cursor-pointer tracking-tight">{{ $this->selectedTask->client->name }}</span>
                                     <span class="text-slate-300 font-light">•</span>
                                     <span
                                         class="text-slate-600 dark:text-slate-400 font-medium tracking-tight">{{ $this->selectedTask->location ?? __('Remote') }}</span>
@@ -376,7 +376,7 @@ new #[Title('Browse Tasks')] class extends Component {
                         {{ $this->selectedTask->category->name }}
                     </flux:badge>
                     <flux:heading size="lg" class="font-bold leading-tight text-slate-900 dark:text-white">{{ $this->selectedTask->title }}</flux:heading>
-                    <flux:subheading class="text-xs text-slate-500 dark:text-slate-400">{{ __('Posted by:') }} <strong class="text-slate-700 dark:text-slate-200">{{ $this->selectedTask->customer->name }}</strong> • {{ $this->selectedTask->location ?? __('Remote') }}</flux:subheading>
+                    <flux:subheading class="text-xs text-slate-500 dark:text-slate-400">{{ __('Posted by:') }} <strong class="text-slate-700 dark:text-slate-200">{{ $this->selectedTask->client->name }}</strong> • {{ $this->selectedTask->location ?? __('Remote') }}</flux:subheading>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">

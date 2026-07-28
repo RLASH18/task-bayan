@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Collection;
 interface TaskRepositoryInterface extends BaseRepositoryInterface
 {
     /**
-     * Get all tasks belonging to a specific customer.
+     * Get all tasks belonging to a specific client.
      */
-    public function getForCustomer(int $customerId): Collection;
+    public function getForClient(int $clientId): Collection;
 
     /**
      * Get available tasks matching specific filters (search, category slug).
@@ -18,7 +18,7 @@ interface TaskRepositoryInterface extends BaseRepositoryInterface
     public function getBrowseTasks(array $filters = []): LengthAwarePaginator;
 
     /**
-     * Get aggregated dashboard stats (active tasks, applications, completions) for a customer.
+     * Get aggregated dashboard stats (active tasks, applications, completions) for a client.
      */
-    public function getDashboardStats(int $customerId): array;
+    public function getDashboardStats(int $clientId): array;
 }

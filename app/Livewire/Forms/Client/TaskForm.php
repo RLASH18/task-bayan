@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Forms\Customer;
+namespace App\Livewire\Forms\Client;
 
 use App\Enums\AiModerationStatus;
 use App\Enums\TaskStatus;
@@ -37,7 +37,7 @@ class TaskForm extends Form
     {
         return [
             'category_id' => $this->category_id,
-            'customer_id' => auth()->id(),
+            'client_id' => auth()->id(),
             'title' => $this->title,
             'description' => $this->description,
             'budget_min' => $this->budget_min,

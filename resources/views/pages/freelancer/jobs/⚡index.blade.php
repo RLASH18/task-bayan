@@ -60,7 +60,7 @@ new #[Title('My Jobs')] class extends Component {
 
         $this->showCompleteModal = false;
 
-        Flux::toast(variant: 'success', text: __('Completion request sent to customer.'));
+        Flux::toast(variant: 'success', text: __('Completion request sent to client.'));
     }
 
     public function executeExtension(TaskApplicationRepositoryInterface $taskAppRepo): void
@@ -141,7 +141,7 @@ new #[Title('My Jobs')] class extends Component {
                             <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                 <flux:icon.user variant="mini" class="size-3.5" />
                                 {{ __('Client: ') }} <span
-                                    class="font-bold text-slate-700 dark:text-slate-200">{{ $job->task->customer->name }}</span>
+                                    class="font-bold text-slate-700 dark:text-slate-200">{{ $job->task->client->name }}</span>
                             </p>
                         </div>
                         <div class="flex-shrink-0">

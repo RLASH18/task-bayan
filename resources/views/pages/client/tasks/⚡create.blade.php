@@ -1,7 +1,7 @@
 <?php
 
 use App\Jobs\ModerateTaskWithAiJob;
-use App\Livewire\Forms\Customer\TaskForm;
+use App\Livewire\Forms\Client\TaskForm;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Flux\Flux;
@@ -13,7 +13,7 @@ new #[Title('Post a Task')] class extends Component {
     public TaskForm $form;
 
     /**
-     * Save the new task, queue AI moderation, and notify the customer.
+     * Save the new task, queue AI moderation, and notify the client.
      */
     public function save(TaskRepositoryInterface $taskRepo): void
     {
@@ -26,7 +26,7 @@ new #[Title('Post a Task')] class extends Component {
 
         Flux::toast(variant: 'success', text: __('Task submitted! It is under AI moderation and will be published shortly.'));
 
-        $this->redirect(route('customer.tasks.index'), navigate: true);
+        $this->redirect(route('client.tasks.index'), navigate: true);
     }
 
     #[Computed]
@@ -43,7 +43,7 @@ new #[Title('Post a Task')] class extends Component {
         <div class="p-5 sm:p-8 md:p-12 relative z-10">
             <div class="max-w-2xl">
                 <nav class="flex items-center gap-2 mb-3 sm:mb-4 md:mb-6 text-xs sm:text-sm font-bold uppercase tracking-widest opacity-70">
-                    <a href="{{ route('customer.tasks.index') }}" wire:navigate
+                    <a href="{{ route('client.tasks.index') }}" wire:navigate
                         class="hover:text-secondary-400 transition-colors">{{ __('Tasks') }}</a>
                     <span>/</span>
                     <span class="text-white">{{ __('Create') }}</span>
@@ -114,7 +114,7 @@ new #[Title('Post a Task')] class extends Component {
             </div>
 
             <div class="pt-6 sm:pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-4">
-                <flux:button variant="ghost" :href="route('customer.tasks.index')" wire:navigate
+                <flux:button variant="ghost" :href="route('client.tasks.index')" wire:navigate
                     class="w-full sm:w-auto px-6 sm:px-8 py-3 rounded-xl font-bold text-center">
                     {{ __('Discard Changes') }}
                 </flux:button>

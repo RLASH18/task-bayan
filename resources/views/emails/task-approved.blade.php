@@ -10,7 +10,7 @@
     <div
         style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0;">
         <h2 style="color: #059669; margin-top: 0;">🎉 Your Task is Live!</h2>
-        <p>Hi {{ $task->customer->name }},</p>
+        <p>Hi {{ $task->client->name }},</p>
         <p>Great news! Your task <strong>"{{ $task->title }}"</strong> has successfully passed AI content moderation
             and is now published live on TaskBayan.</p>
 

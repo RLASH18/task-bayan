@@ -2,7 +2,7 @@
     <div class="space-y-1">
         <flux:heading size="lg" class="font-bold text-slate-900 dark:text-white">{{ __('Request Extension') }}</flux:heading>
         <flux:subheading class="text-xs text-slate-500 dark:text-slate-400">
-            {{ __('Customer must approve extra time. Explain why.') }}
+            {{ __('Client must approve extra time. Explain why.') }}
         </flux:subheading>
     </div>
 

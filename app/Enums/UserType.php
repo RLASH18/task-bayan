@@ -4,6 +4,6 @@ namespace App\Enums;
 
 enum UserType: string
 {
-    case Customer = 'customer';
+    case Client = 'client';
     case Freelancer = 'freelancer';
 }

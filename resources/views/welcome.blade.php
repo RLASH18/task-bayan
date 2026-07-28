@@ -758,7 +758,7 @@
                         </span>
                     </summary>
                     <div class="px-6 pb-6 text-slate-600 dark:text-slate-400 leading-relaxed">
-                        <p>When a contract starts, the customer deposits funds into an escrow account. These funds are
+                        <p>When a contract starts, the client deposits funds into an escrow account. These funds are
                             securely held and only released to the freelancer once the agreed-upon work is approved,
                             protecting both parties.</p>
                     </div>
@@ -780,7 +780,7 @@
                     </summary>
                     <div class="px-6 pb-6 text-slate-600 dark:text-slate-400 leading-relaxed">
                         <p>Posting tasks and applying to jobs is completely free! Freelancers keep 100% of their
-                            earnings. Only standard payment gateway processing fees apply when customers fund a project.
+                            earnings. Only standard payment gateway processing fees apply when clients fund a project.
                         </p>
                     </div>
                 </details>
