@@ -170,12 +170,12 @@ new #[Title('Browse Tasks')] class extends Component {
                 <div class="w-full lg:w-[380px] space-y-3 relative z-20">
                     <flux:input wire:model.live.debounce.300ms="search" placeholder="Search for opportunities..."
                         icon="magnifying-glass"
-                        class="!bg-white !text-slate-900 !placeholder-slate-400 !border-0 text-xs sm:text-sm rounded-xl shadow-lg focus-within:!ring-2 focus-within:!ring-[#F59E0B] focus-within:!border-[#F59E0B] [&_input]:!text-slate-900 [&_input]:!placeholder-slate-400 [&_input:focus]:!ring-2 [&_input:focus]:!ring-[#F59E0B] [&_input:focus]:!border-[#F59E0B] [&_svg]:!text-slate-400 font-medium" />
+                        class="!bg-white !text-slate-900 !placeholder-slate-400 !border-0 text-xs sm:text-sm rounded-xl shadow-lg focus-within:!ring-2 focus-within:!ring-primary-500 focus-within:!border-primary-500 [&_input]:!text-slate-900 [&_input]:!placeholder-slate-400 [&_input:focus]:!ring-2 [&_input:focus]:!ring-primary-500 [&_input:focus]:!border-primary-500 [&_svg]:!text-slate-400 font-medium" />
 
-                    {{-- Custom Category Dropdown with guaranteed Light Orange hover & active states --}}
+                    {{-- Custom Category Dropdown with system primary green hover & active states --}}
                     <div x-data="{ open: false }" class="relative w-full">
                         <button @click="open = !open" @click.away="open = false" type="button"
-                            class="w-full flex items-center justify-between bg-white text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg border-0 ring-2 ring-transparent focus:outline-none focus:ring-2 focus:ring-[#F59E0B] hover:ring-2 hover:ring-[#F59E0B]/50 transition-all">
+                            class="w-full flex items-center justify-between bg-white text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg border-0 ring-2 ring-transparent focus:outline-none focus:ring-2 focus:ring-primary-500 hover:ring-2 hover:ring-primary-500/50 transition-all">
                             <span class="truncate">
                                 @if (empty($category))
                                     {{ __('All Categories') }}
@@ -193,12 +193,12 @@ new #[Title('Browse Tasks')] class extends Component {
                             <button type="button" wire:click="$set('category', '')" @click="open = false"
                                 @class([
                                     'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
-                                    'bg-[#FEF3C7] text-[#D97706] font-bold' => empty($category),
-                                    'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => !empty($category),
+                                    'bg-primary-50 text-primary-700 font-bold' => empty($category),
+                                    'text-slate-700 dark:text-slate-200 hover:bg-primary-50 hover:text-primary-700' => !empty($category),
                                 ])>
                                 <span>{{ __('All Categories') }}</span>
                                 @if (empty($category))
-                                    <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                    <span class="text-primary-600 font-extrabold text-xs">✓</span>
                                 @endif
                             </button>
 
@@ -206,12 +206,12 @@ new #[Title('Browse Tasks')] class extends Component {
                                 <button type="button" wire:click="$set('category', '{{ $cat->slug }}')" @click="open = false"
                                     @class([
                                         'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
-                                        'bg-[#FEF3C7] text-[#D97706] font-bold' => $category === $cat->slug,
-                                        'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => $category !== $cat->slug,
+                                        'bg-primary-50 text-primary-700 font-bold' => $category === $cat->slug,
+                                        'text-slate-700 dark:text-slate-200 hover:bg-primary-50 hover:text-primary-700' => $category !== $cat->slug,
                                     ])>
                                     <span>{{ $cat->name }}</span>
                                     @if ($category === $cat->slug)
-                                        <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                        <span class="text-primary-600 font-extrabold text-xs">✓</span>
                                     @endif
                                 </button>
                             @endforeach

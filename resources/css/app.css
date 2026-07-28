@@ -84,7 +84,7 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control],
 [data-flux-control]:focus,
 [data-flux-select-button]:focus {
-    @apply outline-none !ring-2 !ring-[#F59E0B] !ring-offset-0;
+    @apply outline-none !ring-2 !ring-primary-500 !ring-offset-0;
 }
 
 .custom-scrollbar {
@@ -117,7 +117,7 @@ select:focus[data-flux-control],
     background: rgba(148, 163, 184, 0.2) !important;
 }
 
-/* Custom Dropdown Option Hover & Active Styles (Light Orange / Amber) */
+/* Custom Dropdown Option Hover & Active Styles (Light System Green) */
 [data-flux-option]:hover,
 [data-flux-option][data-focus],
 [data-flux-option][data-selected],
@@ -132,9 +132,9 @@ select option:hover,
 select option:focus,
 select option:active,
 select option:checked {
-    background: #FEF3C7 linear-gradient(0deg, #FEF3C7 0%, #FEF3C7 100%) !important;
-    background-color: #FEF3C7 !important;
-    color: #D97706 !important;
+    background: #ECFDF5 linear-gradient(0deg, #ECFDF5 0%, #ECFDF5 100%) !important;
+    background-color: #ECFDF5 !important;
+    color: #047857 !important;
     font-weight: 700 !important;
 }
 
@@ -148,8 +148,8 @@ select option:checked {
 .dark ui-option:hover,
 .dark ui-option[data-focus],
 .dark ui-option[data-selected] {
-    background: rgba(245, 158, 11, 0.25) linear-gradient(0deg, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.25) 100%) !important;
-    background-color: rgba(245, 158, 11, 0.25) !important;
-    color: #FBBF24 !important;
+    background: rgba(5, 150, 105, 0.25) linear-gradient(0deg, rgba(5, 150, 105, 0.25) 0%, rgba(5, 150, 105, 0.25) 100%) !important;
+    background-color: rgba(5, 150, 105, 0.25) !important;
+    color: #34D399 !important;
     font-weight: 700 !important;
 }

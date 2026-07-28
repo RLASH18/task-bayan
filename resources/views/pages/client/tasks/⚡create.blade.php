@@ -64,7 +64,7 @@ new #[Title('Post a Task')] class extends Component {
 
     {{-- Creation Form --}}
     <flux:card
-        class="p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border-slate-200/60 dark:border-slate-800/60 shadow-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl [&_input:focus]:!ring-[#F59E0B] [&_textarea:focus]:!ring-[#F59E0B] [&_select:focus]:!ring-[#F59E0B] [&_[data-flux-control]:focus]:!ring-[#F59E0B] [&_[data-flux-select-button]:focus]:!ring-[#F59E0B]">
+        class="p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border-slate-200/60 dark:border-slate-800/60 shadow-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl [&_input:focus]:!ring-primary-500 [&_textarea:focus]:!ring-primary-500 [&_select:focus]:!ring-primary-500 [&_[data-flux-control]:focus]:!ring-primary-500 [&_[data-flux-select-button]:focus]:!ring-primary-500">
         <form wire:submit="save" class="space-y-6 sm:space-y-8 md:space-y-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
                 <div class="col-span-full space-y-1.5 sm:space-y-2">
@@ -74,7 +74,7 @@ new #[Title('Post a Task')] class extends Component {
 
                     <div x-data="{ open: false }" class="relative w-full">
                         <button @click="open = !open" @click.away="open = false" type="button"
-                            class="w-full flex items-center justify-between bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-medium text-xs sm:text-sm px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#F59E0B] focus:border-[#F59E0B] hover:border-[#F59E0B]/60 transition-all">
+                            class="w-full flex items-center justify-between bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-medium text-xs sm:text-sm px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 hover:border-primary-500/60 transition-all">
                             <span class="truncate" :class="{ 'text-slate-400 dark:text-slate-500': !@js($form->category_id) }">
                                 @if (empty($form->category_id))
                                     {{ __('What type of project is this?') }}
@@ -92,12 +92,12 @@ new #[Title('Post a Task')] class extends Component {
                             <button type="button" wire:click="$set('form.category_id', '')" @click="open = false"
                                 @class([
                                     'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
-                                    'bg-[#FEF3C7] text-[#D97706] font-bold' => empty($form->category_id),
-                                    'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => !empty($form->category_id),
+                                    'bg-primary-50 text-primary-700 font-bold' => empty($form->category_id),
+                                    'text-slate-700 dark:text-slate-200 hover:bg-primary-50 hover:text-primary-700' => !empty($form->category_id),
                                 ])>
                                 <span>{{ __('What type of project is this?') }}</span>
                                 @if (empty($form->category_id))
-                                    <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                    <span class="text-primary-600 font-extrabold text-xs">✓</span>
                                 @endif
                             </button>
 
@@ -105,12 +105,12 @@ new #[Title('Post a Task')] class extends Component {
                                 <button type="button" wire:click="$set('form.category_id', {{ $category->id }})" @click="open = false"
                                     @class([
                                         'w-full text-left px-4 py-2.5 font-medium transition-colors flex items-center justify-between',
-                                        'bg-[#FEF3C7] text-[#D97706] font-bold' => (int) $form->category_id === (int) $category->id,
-                                        'text-slate-700 dark:text-slate-200 hover:bg-[#FEF3C7] hover:text-[#D97706]' => (int) $form->category_id !== (int) $category->id,
+                                        'bg-primary-50 text-primary-700 font-bold' => (int) $form->category_id === (int) $category->id,
+                                        'text-slate-700 dark:text-slate-200 hover:bg-primary-50 hover:text-primary-700' => (int) $form->category_id !== (int) $category->id,
                                     ])>
                                     <span>{{ $category->name }}</span>
                                     @if ((int) $form->category_id === (int) $category->id)
-                                        <span class="text-[#D97706] font-extrabold text-xs">✓</span>
+                                        <span class="text-primary-600 font-extrabold text-xs">✓</span>
                                     @endif
                                 </button>
                             @endforeach
