@@ -4,6 +4,7 @@ use App\Livewire\Forms\Freelancer\TaskApplicationForm;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Repositories\Contracts\UserInteractionRepositoryInterface;
 use App\Services\Freelancer\TaskService;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
@@ -37,12 +38,18 @@ new #[Title('Browse Tasks')] class extends Component {
     }
 
     /**
-     * Handle task selection.
+     * Handle task selection and log click interaction for algorithm via UserInteractionRepository.
      */
     public function selectTask(int $id)
     {
         $this->selectedTaskId = $id;
         $this->showMobileDetailModal = true;
+
+        try {
+            app(UserInteractionRepositoryInterface::class)->recordInteraction(auth()->id(), $id, 'click');
+        } catch (\Throwable $e) {
+            // Ignore interaction tracking errors
+        }
     }
 
     /**
@@ -65,7 +72,7 @@ new #[Title('Browse Tasks')] class extends Component {
     }
 
     /**
-     * Submit the freelancer proposal.
+     * Submit the freelancer proposal and log high-weight application interaction via UserInteractionRepository.
      */
     public function submit(TaskService $taskService): void
     {
@@ -76,6 +83,12 @@ new #[Title('Browse Tasks')] class extends Component {
             auth()->id(),
             $this->form->toArray()
         );
+
+        try {
+            app(UserInteractionRepositoryInterface::class)->recordInteraction(auth()->id(), $this->selectedTask->id, 'apply');
+        } catch (\Throwable $e) {
+            // Ignore interaction tracking errors
+        }
 
         $this->showApplyModal = false;
 
@@ -107,7 +120,7 @@ new #[Title('Browse Tasks')] class extends Component {
     #[Computed]
     public function tasks()
     {
-        return app(TaskRepositoryInterface::class)->getBrowseTasks([
+        return app(TaskRepositoryInterface::class)->getPersonalizedBrowseTasks(auth()->id(), [
             'search' => $this->search,
             'category' => $this->category,
         ]);

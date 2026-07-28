@@ -2,6 +2,7 @@
 
 use App\Enums\ApplicationStatus;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
+use App\Repositories\Contracts\TaskRepositoryInterface;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -17,6 +18,12 @@ new #[Title('My Dashboard')] class extends Component {
     public function recentApplications()
     {
         return app(TaskApplicationRepositoryInterface::class)->getRecentForFreelancer(auth()->id(), 5);
+    }
+
+    #[Computed]
+    public function recommendedTasks()
+    {
+        return app(TaskRepositoryInterface::class)->getRecommendedForFreelancer(auth()->id(), 4);
     }
 }; ?>
 
@@ -153,22 +160,63 @@ new #[Title('My Dashboard')] class extends Component {
         <div class="lg:col-span-3 space-y-4">
             <div class="flex items-center justify-between px-1">
                 <flux:heading level="2" class="text-lg sm:text-xl font-bold flex items-center gap-2">
-                    <flux:icon.sparkles class="size-4 sm:size-5 text-amber-500" />
+                    <flux:icon.sparkles class="size-4 sm:size-5 text-amber-500 animate-pulse" />
                     {{ __('Recommended For You') }}
                 </flux:heading>
+                <a href="{{ route('freelancer.tasks.index') }}" wire:navigate
+                    class="text-xs font-black text-primary-600 uppercase tracking-widest hover:underline">
+                    {{ __('Explore All') }} →
+                </a>
             </div>
 
-            <div
-                class="py-12 sm:py-16 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 min-h-[240px] px-4 text-center">
-                <div class="p-3 sm:p-4 bg-white dark:bg-slate-800 rounded-full shadow-sm mb-3 sm:mb-4">
-                    <flux:icon.clock class="size-6 sm:size-8 text-primary-400" />
-                </div>
-                <flux:heading level="4" class="text-sm sm:text-base font-bold text-slate-700 dark:text-white mb-1">
-                    {{ __('Available Soon') }}
-                </flux:heading>
-                <p class="text-[11px] text-slate-500 max-w-[220px] text-center">
-                    {{ __('We are fine-tuning our algorithm to bring you the best task recommendations.') }}
-                </p>
+            <div class="space-y-3">
+                @forelse ($this->recommendedTasks as $task)
+                    <flux:card wire:key="rec-task-{{ $task->id }}"
+                        class="group relative overflow-hidden transition-all duration-300 hover:shadow-lg border-slate-200/60 dark:border-slate-800/60 p-4 sm:p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex-1 space-y-2 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <flux:badge size="sm"
+                                        class="bg-emerald-50 text-emerald-700 border-emerald-100 font-bold uppercase tracking-tighter text-[9px]">
+                                        {{ $task->category->name }}
+                                    </flux:badge>
+                                    <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                        ✨ {{ __('Smart Match') }}
+                                    </span>
+                                </div>
+                                <a href="{{ route('freelancer.tasks.index', ['selectedTaskId' => $task->id]) }}" wire:navigate>
+                                    <flux:heading level="3"
+                                        class="text-base sm:text-lg font-bold group-hover:text-primary-600 transition-colors leading-snug break-words">
+                                        {{ $task->title }}
+                                    </flux:heading>
+                                </a>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                                    {{ $task->description }}
+                                </p>
+                            </div>
+                            <div class="sm:text-right flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                                <p class="text-sm font-black text-emerald-600 dark:text-emerald-400">
+                                    ₱{{ number_format($task->budget_min) }}–₱{{ number_format($task->budget_max) }}
+                                </p>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                                    {{ __('Budget') }}</p>
+                            </div>
+                        </div>
+                    </flux:card>
+                @empty
+                    <div
+                        class="py-12 sm:py-16 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 min-h-[240px] px-4 text-center">
+                        <div class="p-3 sm:p-4 bg-white dark:bg-slate-800 rounded-full shadow-sm mb-3 sm:mb-4">
+                            <flux:icon.briefcase class="size-6 sm:size-8 text-primary-400" />
+                        </div>
+                        <flux:heading level="4" class="text-sm sm:text-base font-bold text-slate-700 dark:text-white mb-1">
+                            {{ __('No recommendations yet') }}
+                        </flux:heading>
+                        <p class="text-[11px] text-slate-500 max-w-[220px] text-center">
+                            {{ __('Start browsing and interacting with tasks to personalize your smart feed!') }}
+                        </p>
+                    </div>
+                @endforelse
             </div>
         </div>
 

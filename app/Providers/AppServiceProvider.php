@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Repositories\Contracts\UserInteractionRepositoryInterface;
 use App\Repositories\Eloquents\CategoryRepository;
 use App\Repositories\Eloquents\TaskApplicationRepository;
 use App\Repositories\Eloquents\TaskRepository;
+use App\Repositories\Eloquents\UserInteractionRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,8 @@ class AppServiceProvider extends ServiceProvider
     protected $repositories = [
         CategoryRepositoryInterface::class => CategoryRepository::class,
         TaskRepositoryInterface::class => TaskRepository::class,
-        TaskApplicationRepositoryInterface::class => TaskApplicationRepository::class
+        TaskApplicationRepositoryInterface::class => TaskApplicationRepository::class,
+        UserInteractionRepositoryInterface::class => UserInteractionRepository::class,
     ];
 
     /**

@@ -7,13 +7,16 @@ use App\Enums\ApplicationStatus;
 use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Repositories\Contracts\UserInteractionRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class TaskRepository extends BaseRepository implements TaskRepositoryInterface
 {
-    public function __construct(Task $task)
-    {
+    public function __construct(
+        Task $task,
+        protected UserInteractionRepositoryInterface $userInteractionRepo
+    ) {
         parent::__construct($task);
     }
 
@@ -78,6 +81,78 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
         }
 
         return $query->latest()->paginate(10);
+    }
+
+    public function getPersonalizedBrowseTasks(int $freelancerId, array $filters = [], int $perPage = 10): LengthAwarePaginator
+    {
+        $categoryScores = $this->userInteractionRepo->getCategoryScores($freelancerId, 30);
+
+        $query = $this->query()
+            ->where('status', TaskStatus::Open)
+            ->where('ai_moderation_status', AiModerationStatus::Approved)
+            ->with(['category', 'client']);
+
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if (! empty($filters['category'])) {
+            $categories = (array) $filters['category'];
+            $query->whereHas('category', function ($q) use ($categories) {
+                $q->where(function ($subQuery) use ($categories) {
+                    $slugs = array_values(array_filter($categories, fn ($val) => ! is_numeric($val)));
+                    $ids = array_values(array_filter($categories, fn ($val) => is_numeric($val)));
+
+                    if (! empty($slugs)) {
+                        $subQuery->whereIn('slug', $slugs);
+                    }
+
+                    if (! empty($ids)) {
+                        if (! empty($slugs)) {
+                            $subQuery->orWhereIn('id', array_map('intval', $ids));
+                        } else {
+                            $subQuery->whereIn('id', array_map('intval', $ids));
+                        }
+                    }
+                });
+            });
+        }
+
+        if (! empty($categoryScores) && empty($filters['category'])) {
+            $topCategoryIds = array_keys($categoryScores);
+
+            $query->orderByRaw('CASE WHEN category_id IN (' . implode(',', $topCategoryIds) . ') THEN 0 ELSE 1 END')
+                ->orderByDesc('created_at');
+        } else {
+            $query->latest();
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function getRecommendedForFreelancer(int $freelancerId, int $limit = 4): Collection
+    {
+        $categoryScores = $this->userInteractionRepo->getCategoryScores($freelancerId, 30);
+
+        $query = $this->query()
+            ->where('status', TaskStatus::Open)
+            ->where('ai_moderation_status', AiModerationStatus::Approved)
+            ->with(['category', 'client']);
+
+        if (! empty($categoryScores)) {
+            $topCategoryIds = array_keys($categoryScores);
+
+            $query->orderByRaw('CASE WHEN category_id IN (' . implode(',', $topCategoryIds) . ') THEN 0 ELSE 1 END')
+                ->orderByDesc('created_at');
+        } else {
+            $query->latest();
+        }
+
+        return $query->take($limit)->get();
     }
 
     public function getDashboardStats(int $clientId): array

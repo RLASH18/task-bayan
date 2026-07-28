@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             TaskSeeder::class,
             TaskApplicationSeeder::class,
+            UserInteractionSeeder::class,
         ]);
     }
 }
