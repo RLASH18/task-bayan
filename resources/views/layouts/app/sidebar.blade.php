@@ -58,6 +58,25 @@
                             {{ __('Browse Tasks') }}
                         </flux:sidebar.item>
                     @endif
+
+                    <flux:sidebar.item 
+                        icon="chat-bubble-left-right" 
+                        :href="route(auth()->user()->user_type->value . '.messages.index')" 
+                        :current="request()->routeIs('*.messages.*')" 
+                        wire:navigate
+                        class="rounded-xl font-semibold transition-all duration-200 data-[current]:bg-emerald-500/10 data-[current]:text-emerald-600 dark:data-[current]:bg-emerald-500/15 dark:data-[current]:text-emerald-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50">
+                        <div class="flex items-center justify-between w-full">
+                            <span>{{ __('Messages') }}</span>
+                            @php
+                                $unreadTotal = app(\App\Repositories\Contracts\ConversationRepositoryInterface::class)->getTotalUnreadCount(auth()->id());
+                            @endphp
+                            @if ($unreadTotal > 0)
+                                <span class="px-2 py-0.5 text-[10px] font-black rounded-full bg-emerald-600 text-white shadow-xs">
+                                    {{ $unreadTotal }}
+                                </span>
+                            @endif
+                        </div>
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
 
                 @if (auth()->user()->user_type === \App\Enums\UserType::Freelancer)

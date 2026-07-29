@@ -17,4 +17,7 @@ Route::middleware('user.type:'.UserType::Freelancer->value)->prefix('freelancer'
 
         // Jobs
         Route::livewire('jobs', 'pages::freelancer.jobs.index')->name('jobs.index');
+
+        // Messages
+        Route::livewire('messages', 'pages::messages.index')->name('messages.index');
     });

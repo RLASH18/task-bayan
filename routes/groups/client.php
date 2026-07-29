@@ -13,4 +13,7 @@ Route::middleware('user.type:'.UserType::Client->value)->prefix('client')->name(
         Route::livewire('tasks', 'pages::client.tasks.index')->name('tasks.index');
         Route::livewire('tasks/create', 'pages::client.tasks.create')->name('tasks.create');
         Route::livewire('tasks/{id}/applications', 'pages::client.tasks.applications')->name('tasks.applications');
+
+        // Messages
+        Route::livewire('messages', 'pages::messages.index')->name('messages.index');
     });

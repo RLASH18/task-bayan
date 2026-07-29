@@ -3,10 +3,14 @@
 namespace App\Providers;
 
 use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\ConversationRepositoryInterface;
+use App\Repositories\Contracts\MessageRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\UserInteractionRepositoryInterface;
 use App\Repositories\Eloquents\CategoryRepository;
+use App\Repositories\Eloquents\ConversationRepository;
+use App\Repositories\Eloquents\MessageRepository;
 use App\Repositories\Eloquents\TaskApplicationRepository;
 use App\Repositories\Eloquents\TaskRepository;
 use App\Repositories\Eloquents\UserInteractionRepository;
@@ -26,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
         TaskRepositoryInterface::class => TaskRepository::class,
         TaskApplicationRepositoryInterface::class => TaskApplicationRepository::class,
         UserInteractionRepositoryInterface::class => UserInteractionRepository::class,
+        ConversationRepositoryInterface::class => ConversationRepository::class,
+        MessageRepositoryInterface::class => MessageRepository::class,
     ];
 
     /**

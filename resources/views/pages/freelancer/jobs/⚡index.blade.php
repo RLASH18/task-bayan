@@ -1,5 +1,6 @@
 <?php
 
+use App\Repositories\Contracts\ConversationRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Services\Freelancer\TaskService;
 use Flux\Flux;
@@ -46,6 +47,17 @@ new #[Title('My Jobs')] class extends Component {
         $this->extensionDays = 1;
         $this->extensionReason = '';
         $this->showExtensionModal = true;
+    }
+
+    public function startChat(int $clientId, int $taskId)
+    {
+        $conversation = app(ConversationRepositoryInterface::class)->findOrCreateBetween(
+            userId1: auth()->id(),
+            userId2: $clientId,
+            taskId: $taskId
+        );
+
+        return $this->redirect(route('freelancer.messages.index', ['conversation' => $conversation->id]), navigate: true);
     }
 
     public function executeComplete(TaskService $taskService): void
@@ -181,6 +193,10 @@ new #[Title('My Jobs')] class extends Component {
                     {{-- Actions --}}
                     <div
                         class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 justify-end pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <flux:button variant="subtle" icon="chat-bubble-left-right" class="w-full sm:w-auto font-bold text-xs py-2.5 rounded-xl border border-slate-200 dark:border-slate-700"
+                            wire:click="startChat({{ $job->task->client_id }}, {{ $job->task->id }})">
+                            {{ __('Message Client') }}
+                        </flux:button>
                         <flux:button variant="ghost" class="w-full sm:w-auto text-slate-500 hover:text-slate-800 font-bold text-xs py-2.5"
                             wire:click="openExtensionModal({{ $job->id }})">
                             {{ __('Request Extension') }}

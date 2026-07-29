@@ -2,6 +2,7 @@
 
 use App\Enums\ApplicationStatus;
 use App\Enums\TaskStatus;
+use App\Repositories\Contracts\ConversationRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Flux\Flux;
@@ -85,6 +86,17 @@ new #[Title('Task Applications')] class extends Component {
         app(TaskApplicationRepositoryInterface::class)->update($id, ['status' => ApplicationStatus::Rejected->value]);
 
         Flux::toast(variant: 'warning', text: __('Application declined.'));
+    }
+
+    public function startChat(int $freelancerId)
+    {
+        $conversation = app(ConversationRepositoryInterface::class)->findOrCreateBetween(
+            userId1: auth()->id(),
+            userId2: $freelancerId,
+            taskId: $this->taskId
+        );
+
+        return $this->redirect(route('client.messages.index', ['conversation' => $conversation->id]), navigate: true);
     }
 }; ?>
 
@@ -197,6 +209,7 @@ new #[Title('Task Applications')] class extends Component {
                                         {{ __('Hired Freelancer') }}
                                     </div>
                                     <flux:button variant="subtle" icon="chat-bubble-left-right"
+                                        wire:click="startChat({{ $application->freelancer_id }})"
                                         class="w-full font-bold rounded-xl text-xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
                                         {{ __('Message') }} {{ $firstName }}
                                     </flux:button>
@@ -224,6 +237,7 @@ new #[Title('Task Applications')] class extends Component {
                                             {{ __('Accept') }}
                                         </flux:button>
                                         <flux:button variant="subtle" icon="chat-bubble-left-right"
+                                            wire:click="startChat({{ $application->freelancer_id }})"
                                             class="w-full font-bold rounded-xl text-xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
                                             {{ __('Message') }} {{ $firstName }}
                                         </flux:button>
