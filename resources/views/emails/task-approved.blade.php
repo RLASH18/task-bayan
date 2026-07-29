@@ -1,34 +1,40 @@
-<!DOCTYPE html>
-<html>
+@extends('emails.layout')
 
-<head>
-    <meta charset="utf-8">
-    <title>Task Approved</title>
-</head>
+@section('title', '🎉 Your Task is Live!')
 
-<body style="font-family: Arial, sans-serif; background-color: #f8fafc; color: #0f172a; padding: 20px;">
-    <div
-        style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0;">
-        <h2 style="color: #059669; margin-top: 0;">🎉 Your Task is Live!</h2>
-        <p>Hi {{ $task->client->name }},</p>
-        <p>Great news! Your task <strong>"{{ $task->title }}"</strong> has successfully passed AI content moderation
-            and is now published live on TaskBayan.</p>
+@section('header', '🎉 Your Task is Live!')
 
-        <div
-            style="background-color: #ecfdf5; border-left: 4px solid #10b981; padding: 16px; margin: 20px 0; border-radius: 8px;">
-            <p style="margin: 0; font-weight: bold; color: #047857;">Task Details:</p>
-            <p style="margin: 4px 0 0 0; color: #065f46;">
-                Budget: ₱{{ number_format($task->budget_min) }} - ₱{{ number_format($task->budget_max) }}<br>
-                Duration: {{ $task->duration_days }} Days
-            </p>
-        </div>
+@section('content')
+    <p style="margin: 0 0 16px 0;">Hello <strong>{{ $task->client->name }}</strong>,</p>
 
-        <p>Freelancers can now view and submit proposals for your task.</p>
+    <p style="margin: 0 0 20px 0;">
+        Great news! Your project <strong>"{{ $task->title }}"</strong> has successfully passed AI content moderation and is now published live on <strong>TaskBayan</strong>.
+    </p>
 
-        <p style="margin-top: 300px; color: #64748b; font-size: 12px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-            Thank you for choosing TaskBayan Philippines!
+    {{-- Highlight Box --}}
+    <div style="background-color: #ecfdf5; border-left: 4px solid #10b981; padding: 18px 20px; margin: 24px 0; border-radius: 10px;">
+        <p style="margin: 0 0 6px 0; font-weight: 700; color: #047857; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">
+            Project Overview:
         </p>
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size: 14px; color: #065f46; line-height: 1.6;">
+            <tr>
+                <td style="padding: 2px 0;"><strong>Budget:</strong> ₱{{ number_format($task->budget_min) }} - ₱{{ number_format($task->budget_max) }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 2px 0;"><strong>Estimated Duration:</strong> {{ $task->duration_days }} {{ Str::plural('Day', $task->duration_days) }}</td>
+            </tr>
+        </table>
     </div>
-</body>
 
-</html>
+    <p style="margin: 0 0 24px 0;">
+        Qualified freelancers across the platform can now discover your posting and submit competitive proposals.
+    </p>
+
+    {{-- Primary CTA Button --}}
+    <div style="text-align: center; margin: 32px 0;">
+        <a href="{{ route('tasks.show', $task->id) }}" target="_blank"
+           style="display: inline-block; background-color: #059669; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; padding: 13px 32px; border-radius: 10px; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);">
+            View Published Task &rarr;
+        </a>
+    </div>
+@endsection

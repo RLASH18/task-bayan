@@ -1,34 +1,35 @@
-<!DOCTYPE html>
-<html>
+@extends('emails.layout')
 
-<head>
-    <meta charset="utf-8">
-    <title>Task Submission Update</title>
-</head>
+@section('title', 'Task Submission Update')
 
-<body style="font-family: Arial, sans-serif; background-color: #f8fafc; color: #0f172a; padding: 20px;">
-    <div
-        style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0;">
-        <h2 style="color: #dc2626; margin-top: 0;">Task Submission Update</h2>
-        <p>Hi {{ $task->client->name }},</p>
-        <p>Thank you for posting on TaskBayan. Our AI content moderation reviewed your task
-            <strong>"{{ $task->title }}"</strong> and flagged it as requiring revision before publication.
+@section('header', 'Task Submission Update')
+
+@section('content')
+    <p style="margin: 0 0 16px 0;">Hello <strong>{{ $task->client->name }}</strong>,</p>
+
+    <p style="margin: 0 0 20px 0;">
+        Thank you for posting on <strong>TaskBayan</strong>. Our AI content moderation reviewed your project submission <strong>"{{ $task->title }}"</strong> and flagged it as requiring revision before it can be published.
+    </p>
+
+    {{-- Alert/Reason Box --}}
+    <div style="background-color: #fef2f2; border-left: 4px solid #ef4444; padding: 18px 20px; margin: 24px 0; border-radius: 10px;">
+        <p style="margin: 0 0 6px 0; font-weight: 700; color: #991b1b; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">
+            Reason for Revision:
         </p>
-
-        <div
-            style="background-color: #fef2f2; border-left: 4px solid #ef4444; padding: 16px; margin: 20px 0; border-radius: 8px;">
-            <p style="margin: 0; font-weight: bold; color: #991b1b;">Reason for Rejection:</p>
-            <p style="margin: 4px 0 0 0; color: #7f1d1d;">
-                {{ $reason }}
-            </p>
-        </div>
-
-        <p>You can edit and resubmit your task brief at any time from your Client Dashboard.</p>
-
-        <p style="margin-top: 30px; color: #64748b; font-size: 12px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-            Thank you for choosing TaskBayan Philippines!
+        <p style="margin: 0; color: #7f1d1d; font-size: 14px; line-height: 1.6;">
+            {{ $reason }}
         </p>
     </div>
-</body>
 
-</html>
+    <p style="margin: 0 0 24px 0;">
+        You can easily review and update your project brief at any time from your Client Dashboard to get your task approved and published live.
+    </p>
+
+    {{-- Primary CTA Button --}}
+    <div style="text-align: center; margin: 32px 0;">
+        <a href="{{ route('client.tasks.index') }}" target="_blank"
+           style="display: inline-block; background-color: #0f172a; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; padding: 13px 32px; border-radius: 10px; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);">
+            Manage Your Tasks &rarr;
+        </a>
+    </div>
+@endsection

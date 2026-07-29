@@ -29,7 +29,7 @@ class TaskApprovedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '🎉 Your Task Has Been Approved: "' . $this->task->title . '"',
+            subject: 'Your Task Has Been Approved: "' . $this->task->title . '"',
         );
     }
 
