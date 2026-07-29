@@ -48,7 +48,7 @@ class MessageSent implements ShouldBroadcastNow
             'sender_avatar' => $this->message->sender->avatar ?? null,
             'message' => $this->message->message,
             'attachment_url' => $this->message->attachment_url,
-            'created_at' => $this->message->created_at->format('M j, g:i a'),
+            'created_at' => $this->message->created_at->format('g:i a'),
             'timestamp' => $this->message->created_at->toISOString(),
         ];
     }
