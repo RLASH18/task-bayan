@@ -5,12 +5,16 @@ use App\Repositories\Contracts\ConversationRepositoryInterface;
 use App\Repositories\Contracts\MessageRepositoryInterface;
 use App\Services\MessagingService;
 use Flux\Flux;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 new #[Title('Messages')] class extends Component {
+    use WithFileUploads;
+
     public MessageForm $form;
 
     #[Url(as: 'conversation')]
@@ -99,6 +103,11 @@ new #[Title('Messages')] class extends Component {
         $this->dispatch('scroll-chat-bottom');
     }
 
+    public function removeAttachment()
+    {
+        $this->form->reset('attachment');
+    }
+
     public function sendMessage()
     {
         if (! $this->activeConversationId) {
@@ -108,10 +117,15 @@ new #[Title('Messages')] class extends Component {
         $this->form->conversation_id = $this->activeConversationId;
         $this->form->validate();
 
+        if ($this->form->attachment) {
+            $path = $this->form->attachment->store('chat-attachments', 'public');
+            $this->form->attachment_url = Storage::url($path);
+        }
+
         app(MessagingService::class)->sendMessage(
             conversationId: $this->form->conversation_id,
             senderId: auth()->id(),
-            content: trim($this->form->message),
+            content: trim((string) $this->form->message),
             attachmentUrl: $this->form->attachment_url
         );
 
@@ -343,7 +357,17 @@ new #[Title('Messages')] class extends Component {
                                 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-xs border border-slate-200/80 dark:border-slate-700/80' => ! $isMe && $isLastInGroup,
                                 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80' => ! $isMe && ! $isLastInGroup,
                             ])>
-                                <p class="whitespace-pre-line break-words">{{ $msg->message }}</p>
+                                @if ($msg->attachment_url)
+                                    <div class="mb-1.5 overflow-hidden rounded-xl">
+                                        <a href="{{ asset($msg->attachment_url) }}" target="_blank" class="block group/img">
+                                            <img src="{{ asset($msg->attachment_url) }}" alt="Attachment" class="max-h-52 max-w-[200px] sm:max-w-[240px] rounded-xl object-cover hover:opacity-90 transition-opacity cursor-pointer shadow-xs" />
+                                        </a>
+                                    </div>
+                                @endif
+
+                                @if (! empty($msg->message))
+                                    <p class="whitespace-pre-line break-words">{{ $msg->message }}</p>
+                                @endif
                             </div>
 
                             {{-- Messenger-Style Hover Timestamp & Read Status --}}
@@ -374,18 +398,85 @@ new #[Title('Messages')] class extends Component {
                     @endforelse
                 </div>
 
-                {{-- Send Message Input Form --}}
-                <div class="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
-                    <form wire:submit.prevent="sendMessage" class="flex items-center gap-2">
-                        <input type="text" wire:model="form.message"
-                            placeholder="{{ __('Type a message...') }}"
-                            class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-medium" />
+                {{-- Messenger-Style Send Input Bar --}}
+                <div class="px-3 py-2.5 sm:px-4 sm:py-3 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 relative">
+                    {{-- Uploading State Loading Indicator --}}
+                    <div wire:loading.flex wire:target="form.attachment" class="hidden mb-2.5 p-2 px-3 bg-emerald-50/90 dark:bg-emerald-950/40 backdrop-blur-sm rounded-2xl border border-emerald-200/60 dark:border-emerald-800/60 shadow-xs flex-row items-center gap-2.5 max-w-[260px]">
+                        <svg class="animate-spin size-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 animate-pulse whitespace-nowrap">{{ __('Uploading image...') }}</span>
+                    </div>
 
+                    {{-- Attachment Preview Card (HTML Table guarantees horizontal alignment) --}}
+                    @if ($this->form->attachment)
+                        <div wire:loading.remove wire:target="form.attachment" class="mb-2.5 p-2 px-3 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs inline-block">
+                            <table style="border-collapse: collapse; border: none; margin: 0; padding: 0; background: transparent;">
+                                <tr>
+                                    <td style="vertical-align: middle; padding-right: 10px; border: none;">
+                                        <div style="position: relative; width: 44px; height: 44px; display: block;">
+                                            <img src="{{ $this->form->attachment->temporaryUrl() }}" class="rounded-xl object-cover ring-2 ring-emerald-500/30 shadow-xs" style="width: 44px; height: 44px; display: block;" />
+                                            <button type="button" wire:click="removeAttachment"
+                                                style="position: absolute; top: -6px; right: -6px; width: 18px; height: 18px;"
+                                                class="bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-full flex items-center justify-center text-[9px] font-extrabold shadow-md hover:scale-110 transition-transform cursor-pointer"
+                                                title="{{ __('Remove image') }}">
+                                                ✕
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align: middle; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; border: none;">
+                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate block whitespace-nowrap" title="{{ $this->form->attachment->getClientOriginalName() }}">
+                                            {{ $this->form->attachment->getClientOriginalName() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    @endif
+
+                    <form wire:submit.prevent="sendMessage" class="flex items-center gap-1.5 sm:gap-2">
+                        {{-- Hidden Image Upload Input --}}
+                        <input type="file" wire:model="form.attachment" accept="image/*" class="hidden" id="chat-attachment-input" />
+
+                        {{-- Messenger Action Icon 1: Photo Upload --}}
+                        <label for="chat-attachment-input"
+                            class="size-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                            title="{{ __('Attach Image') }}">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </label>
+
+                        {{-- Messenger Action Icon 2: Attachment File --}}
+                        <label for="chat-attachment-input"
+                            class="size-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 hidden sm:flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                            title="{{ __('Attach File') }}">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
+                        </label>
+
+                        {{-- Messenger Pill Input Bar --}}
+                        <div class="flex-1 relative flex items-center">
+                            <input type="text" wire:model="form.message"
+                                placeholder="{{ __('Aa') }}"
+                                class="w-full pl-4 pr-10 py-2 sm:py-2.5 bg-slate-100 dark:bg-slate-800/80 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400/80 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all font-medium" />
+
+                            {{-- Emoji Icon --}}
+                            <button type="button" class="absolute right-3 text-slate-400 hover:text-emerald-500 transition-colors" title="{{ __('Choose an emoji') }}">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        {{-- Messenger Round Send Button --}}
                         <button type="submit" wire:loading.attr="disabled"
-                            class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md shadow-emerald-600/20 flex items-center gap-1.5 disabled:opacity-50 shrink-0">
-                            <span>{{ __('Send') }}</span>
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9-7-9-7-9 7 9 7zm0 0v-8" />
+                            class="size-9 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center transition-all shadow-md shadow-emerald-600/30 disabled:opacity-50 shrink-0"
+                            title="{{ __('Send message') }}">
+                            <svg class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                             </svg>
                         </button>
                     </form>

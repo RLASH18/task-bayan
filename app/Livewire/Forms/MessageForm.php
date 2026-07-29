@@ -7,13 +7,13 @@ use Livewire\Form;
 
 class MessageForm extends Form
 {
-    #[Validate('required|exists:conversations,id')]
-    public $conversation_id;
-
-    #[Validate('required|string|max:3000')]
+    #[Validate('required_without:attachment|nullable|string|max:3000')]
     public $message = '';
 
-    #[Validate('nullable|string|max:500')]
+    #[Validate('nullable|image|max:10240')]
+    public $attachment = null;
+
+    public $conversation_id;
     public $attachment_url = null;
 
     public function toArray(): array
@@ -28,6 +28,6 @@ class MessageForm extends Form
 
     public function resetForm(): void
     {
-        $this->reset(['message', 'attachment_url']);
+        $this->reset(['message', 'attachment_url', 'attachment']);
     }
 }
