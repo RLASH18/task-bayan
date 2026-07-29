@@ -153,3 +153,28 @@ select option:checked {
     color: #34D399 !important;
     font-weight: 700 !important;
 }
+
+/* Custom Emerald Theme for emoji-picker-element */
+emoji-picker {
+    --background: #ffffff;
+    --border-color: transparent;
+    --indicator-color: #059669;
+    --input-border-color: #e2e8f0;
+    --input-border-radius: 9999px;
+    --input-font-color: #0f172a;
+    --input-placeholder-color: #94a3b8;
+    --outline-color: #059669;
+    --category-emoji-size: 1.1rem;
+}
+
+.dark emoji-picker {
+    --background: #0f172a;
+    --border-color: transparent;
+    --indicator-color: #10b981;
+    --input-border-color: #334155;
+    --input-border-radius: 9999px;
+    --input-font-color: #f8fafc;
+    --input-placeholder-color: #64748b;
+    --outline-color: #10b981;
+    --category-emoji-size: 1.1rem;
+}

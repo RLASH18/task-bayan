@@ -457,18 +457,45 @@ new #[Title('Messages')] class extends Component {
                             </svg>
                         </label>
 
-                        {{-- Messenger Pill Input Bar --}}
-                        <div class="flex-1 relative flex items-center">
-                            <input type="text" wire:model="form.message"
+                        {{-- Messenger Pill Input Bar with Alpine & Web Component Emoji Picker --}}
+                        <div x-data="{ openEmoji: false }" class="flex-1 relative flex items-center">
+                            <input type="text" wire:model="form.message" id="chat-message-input"
                                 placeholder="{{ __('Aa') }}"
                                 class="w-full pl-4 pr-10 py-2 sm:py-2.5 bg-slate-100 dark:bg-slate-800/80 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400/80 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all font-medium" />
 
-                            {{-- Emoji Icon --}}
-                            <button type="button" class="absolute right-3 text-slate-400 hover:text-emerald-500 transition-colors" title="{{ __('Choose an emoji') }}">
+                            {{-- Emoji Icon Toggle --}}
+                            <button type="button" @click="openEmoji = !openEmoji" class="absolute right-3 text-slate-400 hover:text-emerald-500 transition-colors" title="{{ __('Choose an emoji') }}">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </button>
+
+                            {{-- Floating Emoji Picker Popover --}}
+                            <div x-show="openEmoji" @click.outside="openEmoji = false" 
+                                x-transition:enter="transition ease-out duration-150" 
+                                x-transition:enter-start="opacity-0 scale-95 translate-y-2" 
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0" 
+                                x-transition:leave="transition ease-in duration-100" 
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
+                                x-transition:leave-end="opacity-0 scale-95 translate-y-2" 
+                                class="absolute bottom-12 right-0 z-50 shadow-2xl rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2" 
+                                style="display: none; width: 320px;">
+                                
+                                {{-- Quick Reaction Shortcuts --}}
+                                <div class="flex items-center justify-between px-2 py-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 rounded-xl">
+                                    <template x-for="qEmoji in ['👍', '❤️', '😂', '🔥', '🎉', '💯', '🙏', '👏']">
+                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji; openEmoji = false;" 
+                                            class="text-base sm:text-lg hover:scale-125 transition-transform p-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60">
+                                            <span x-text="qEmoji"></span>
+                                        </button>
+                                    </template>
+                                </div>
+
+                                {{-- Full Web Component Emoji Picker --}}
+                                <emoji-picker class="emerald-picker" 
+                                    x-on:emoji-click="$wire.form.message = ($wire.form.message || '') + $event.detail.unicode; openEmoji = false;"
+                                    style="--num-columns: 8; --emoji-size: 1.2rem; --border-color: transparent; height: 300px; width: 100%;"></emoji-picker>
+                            </div>
                         </div>
 
                         {{-- Messenger Round Send Button --}}
