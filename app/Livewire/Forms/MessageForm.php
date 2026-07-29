@@ -7,11 +7,8 @@ use Livewire\Form;
 
 class MessageForm extends Form
 {
-    #[Validate('required_without:attachment|nullable|string|max:3000')]
+    #[Validate('nullable|string|max:3000')]
     public $message = '';
-
-    #[Validate('nullable|image|max:10240')]
-    public $attachment = null;
 
     public $conversation_id;
     public $attachment_url = null;
@@ -28,6 +25,6 @@ class MessageForm extends Form
 
     public function resetForm(): void
     {
-        $this->reset(['message', 'attachment_url', 'attachment']);
+        $this->reset(['message', 'attachment_url']);
     }
 }
