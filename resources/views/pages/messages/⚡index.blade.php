@@ -199,7 +199,7 @@ new #[Title('Messages')] class extends Component {
                     <button type="button" wire:click="selectConversation({{ $conv->id }})"
                         @class([
                             'w-full p-4 text-left flex items-start gap-3 transition-all duration-150 relative group',
-                            'bg-white dark:bg-slate-900 border-l-4 border-emerald-600 shadow-xs' => $isSelected,
+                            'bg-white dark:bg-slate-900 border-y-0 border-r-0 border-l-4 border-l-emerald-600 shadow-xs' => $isSelected,
                             'hover:bg-white/80 dark:hover:bg-slate-900/50' => ! $isSelected,
                         ])>
                         {{-- Partner Avatar --}}
@@ -309,43 +309,52 @@ new #[Title('Messages')] class extends Component {
                 </div>
 
                 {{-- Messages Stream Container --}}
-                <div id="chat-messages-container" class="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-4 bg-slate-50/30 dark:bg-slate-950/30">
-                    @forelse ($this->messages as $msg)
+                <div id="chat-messages-container" class="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-2.5 bg-slate-50/30 dark:bg-slate-950/30">
+                    @forelse ($this->messages as $index => $msg)
                         @php
                             $isMe = $msg->sender_id === auth()->id();
+                            $nextMsg = $this->messages->get($index + 1);
+                            $isLastInGroup = ! $nextMsg || $nextMsg->sender_id !== $msg->sender_id;
                         @endphp
                         <div @class([
-                            'flex items-end gap-2.5 max-w-[85%] sm:max-w-[75%]',
+                            'group flex items-center gap-2 max-w-[85%] sm:max-w-[75%] relative',
                             'ml-auto flex-row-reverse' => $isMe,
                             'mr-auto' => ! $isMe,
                         ])>
                             @if (! $isMe)
-                                <div class="size-7 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0 shadow-xs">
-                                    {{ $msg->sender?->initials() ?? 'U' }}
-                                </div>
+                                @if ($isLastInGroup)
+                                    <div class="size-7 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0 shadow-xs self-end mb-0.5" title="{{ $msg->sender?->name }}">
+                                        {{ $msg->sender?->initials() ?? 'U' }}
+                                    </div>
+                                @else
+                                    <div class="size-7 shrink-0"></div>
+                                @endif
                             @endif
 
+                            {{-- Message Bubble --}}
                             <div @class([
-                                'p-3.5 rounded-2xl shadow-xs space-y-1 text-xs sm:text-sm leading-relaxed',
-                                'bg-emerald-600 text-white rounded-br-xs' => $isMe,
-                                'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-xs border border-slate-200/80 dark:border-slate-700/80' => ! $isMe,
+                                'px-3.5 py-2 sm:py-2.5 rounded-2xl shadow-xs text-xs sm:text-sm leading-snug relative',
+                                'bg-emerald-600 text-white rounded-br-xs' => $isMe && $isLastInGroup,
+                                'bg-emerald-600 text-white' => $isMe && ! $isLastInGroup,
+                                'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-xs border border-slate-200/80 dark:border-slate-700/80' => ! $isMe && $isLastInGroup,
+                                'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80' => ! $isMe && ! $isLastInGroup,
                             ])>
                                 <p class="whitespace-pre-line break-words">{{ $msg->message }}</p>
+                            </div>
 
-                                <div @class([
-                                    'text-[9px] font-medium flex items-center gap-1 justify-end',
-                                    'text-emerald-200' => $isMe,
-                                    'text-slate-400 dark:text-slate-500' => ! $isMe,
-                                ])>
-                                    <span>{{ $msg->created_at->format('g:i a') }}</span>
-                                    @if ($isMe)
-                                        @if ($msg->is_read)
-                                            <span class="text-emerald-200 font-bold">✓✓</span>
-                                        @else
-                                            <span class="text-emerald-300">✓</span>
-                                        @endif
+                            {{-- Messenger-Style Hover Timestamp & Read Status --}}
+                            <div @class([
+                                'flex items-center gap-1.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shrink-0 select-none px-1',
+                                'flex-row-reverse' => $isMe,
+                            ])>
+                                <span>{{ $msg->created_at->format('g:i a') }}</span>
+                                @if ($isMe)
+                                    @if ($msg->is_read)
+                                        <span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-[11px]" title="{{ __('Seen') }}">✓✓</span>
+                                    @else
+                                        <span class="text-slate-400 dark:text-slate-500 font-bold text-[11px]" title="{{ __('Sent') }}">✓</span>
                                     @endif
-                                </div>
+                                @endif
                             </div>
                         </div>
                     @empty
