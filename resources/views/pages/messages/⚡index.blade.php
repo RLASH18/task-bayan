@@ -474,10 +474,17 @@ new #[Title('Messages')] class extends Component {
                                 placeholder="{{ __('Aa') }}"
                                 class="w-full pl-4 pr-10 py-2 sm:py-2.5 bg-slate-100 dark:bg-slate-800/80 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400/80 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all font-medium" />
 
-                            {{-- Emoji Icon Toggle --}}
-                            <button type="button" @click="openEmoji = !openEmoji" class="absolute right-3 text-slate-400 hover:text-emerald-500 transition-colors" title="{{ __('Choose an emoji') }}">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            {{-- Emoji Icon Toggle with Smooth Transition to Close Icon --}}
+                            <button type="button" @click="openEmoji = !openEmoji" 
+                                class="absolute right-3 text-slate-400 hover:text-emerald-500 transition-all duration-200 shrink-0 cursor-pointer" 
+                                :title="openEmoji ? '{{ __('Close emoji picker') }}' : '{{ __('Choose an emoji') }}'">
+                                {{-- Smile Emoji Icon --}}
+                                <svg x-show="! openEmoji" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-75 rotate-45" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                {{-- Close "✕" Icon --}}
+                                <svg x-show="openEmoji" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-75 -rotate-45" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-5 h-5 text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                             </button>
 
@@ -495,7 +502,7 @@ new #[Title('Messages')] class extends Component {
                                 {{-- Quick Reaction Shortcuts --}}
                                 <div class="flex items-center justify-between px-2 py-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 rounded-xl">
                                     <template x-for="qEmoji in ['👍', '❤️', '😂', '🔥', '🎉', '💯', '🙏', '👏']">
-                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji; openEmoji = false;" 
+                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji;" 
                                             class="text-base sm:text-lg hover:scale-125 transition-transform p-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60">
                                             <span x-text="qEmoji"></span>
                                         </button>
@@ -504,7 +511,7 @@ new #[Title('Messages')] class extends Component {
 
                                 {{-- Full Web Component Emoji Picker --}}
                                 <emoji-picker class="emerald-picker" 
-                                    x-on:emoji-click="$wire.form.message = ($wire.form.message || '') + $event.detail.unicode; openEmoji = false;"
+                                    x-on:emoji-click="$wire.form.message = ($wire.form.message || '') + $event.detail.unicode;"
                                     style="--num-columns: 8; --emoji-size: 1.2rem; --border-color: transparent; height: 300px; width: 100%;"></emoji-picker>
                             </div>
                         </div>
