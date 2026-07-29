@@ -1,20 +1,21 @@
 <?php
 
+use App\Livewire\Forms\MessageForm;
 use App\Repositories\Contracts\ConversationRepositoryInterface;
 use App\Repositories\Contracts\MessageRepositoryInterface;
 use App\Services\MessagingService;
 use Flux\Flux;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 new #[Title('Messages')] class extends Component {
+    public MessageForm $form;
+
     #[Url(as: 'conversation')]
     public ?int $activeConversationId = null;
 
-    public string $newMessageContent = '';
     public string $searchQuery = '';
 
     public function mount(?int $conversation = null)
@@ -100,19 +101,22 @@ new #[Title('Messages')] class extends Component {
 
     public function sendMessage()
     {
-        $content = trim($this->newMessageContent);
-
-        if (empty($content) || ! $this->activeConversationId) {
+        if (! $this->activeConversationId) {
             return;
         }
 
+        $this->form->conversation_id = $this->activeConversationId;
+        $this->form->validate();
+
         app(MessagingService::class)->sendMessage(
-            conversationId: $this->activeConversationId,
+            conversationId: $this->form->conversation_id,
             senderId: auth()->id(),
-            content: $content
+            content: trim($this->form->message),
+            attachmentUrl: $this->form->attachment_url
         );
 
-        $this->newMessageContent = '';
+        $this->form->resetForm();
+        $this->resetErrorBag();
         unset($this->messages);
         unset($this->conversations);
 
@@ -373,7 +377,7 @@ new #[Title('Messages')] class extends Component {
                 {{-- Send Message Input Form --}}
                 <div class="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
                     <form wire:submit.prevent="sendMessage" class="flex items-center gap-2">
-                        <input type="text" wire:model="newMessageContent"
+                        <input type="text" wire:model="form.message"
                             placeholder="{{ __('Type a message...') }}"
                             class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-medium" />
 
