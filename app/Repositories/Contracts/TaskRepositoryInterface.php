@@ -13,6 +13,11 @@ interface TaskRepositoryInterface extends BaseRepositoryInterface
     public function getForClient(int $clientId): Collection;
 
     /**
+     * Get paginated tasks for a specific client with optional status filtering.
+     */
+    public function getPaginatedForClient(int $clientId, array $filters = [], int $perPage = 6): LengthAwarePaginator;
+
+    /**
      * Get available tasks matching specific filters (search, category slug).
      */
     public function getBrowseTasks(array $filters = []): LengthAwarePaginator;

@@ -33,6 +33,30 @@ class TaskRepository extends BaseRepository implements TaskRepositoryInterface
             ->get();
     }
 
+    public function getPaginatedForClient(int $clientId, array $filters = [], int $perPage = 6): LengthAwarePaginator
+    {
+        $query = $this->query()
+            ->where('client_id', $clientId)
+            ->with('category')
+            ->withCount(['applications' => function ($query) {
+                $query->where('status', '!=', ApplicationStatus::Withdrawn);
+            }]);
+
+        if (! empty($filters['status'])) {
+            $status = $filters['status'];
+            if ($status === 'pending') {
+                $query->where(function ($q) {
+                    $q->where('status', TaskStatus::Pending)
+                      ->orWhere('ai_moderation_status', AiModerationStatus::Pending);
+                });
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        return $query->latest()->paginate($perPage);
+    }
+
     public function getBrowseTasks(array $filters = []): LengthAwarePaginator
     {
         $query = $this->query()

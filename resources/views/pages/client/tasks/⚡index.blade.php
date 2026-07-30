@@ -5,13 +5,71 @@ use App\Enums\TaskStatus;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 new #[Title('My Tasks')] class extends Component {
+    use WithPagination;
+
+    #[Url(as: 'status')]
+    public ?string $selectedStatus = null;
+
+    public function updatedSelectedStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function selectStatus(?string $status = null)
+    {
+        $this->selectedStatus = $status;
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function allTasks()
+    {
+        return app(TaskRepositoryInterface::class)->getForClient(auth()->id());
+    }
+
     #[Computed]
     public function tasks()
     {
-        return app(TaskRepositoryInterface::class)->getForClient(auth()->id());
+        return app(TaskRepositoryInterface::class)->getPaginatedForClient(
+            clientId: auth()->id(),
+            filters: ['status' => $this->selectedStatus],
+            perPage: 6
+        );
+    }
+
+    #[Computed]
+    public function openCount(): int
+    {
+        return $this->allTasks->where('status', TaskStatus::Open)->count();
+    }
+
+    #[Computed]
+    public function inProgressCount(): int
+    {
+        return $this->allTasks->where('status', TaskStatus::InProgress)->count();
+    }
+
+    #[Computed]
+    public function underReviewCount(): int
+    {
+        return $this->allTasks->where('status', TaskStatus::UnderReview)->count();
+    }
+
+    #[Computed]
+    public function revisionCount(): int
+    {
+        return $this->allTasks->where('status', TaskStatus::RevisionRequested)->count();
+    }
+
+    #[Computed]
+    public function completedCount(): int
+    {
+        return $this->allTasks->where('status', TaskStatus::Completed)->count();
     }
 }; ?>
 
@@ -55,17 +113,115 @@ new #[Title('My Tasks')] class extends Component {
         </div>
     </section>
 
-    {{-- Active Tasks --}}
-    <div class="space-y-4 sm:space-y-6">
-        <div class="flex items-center justify-between px-1">
-            <flux:heading level="2" class="text-lg sm:text-xl font-bold flex items-center gap-2">
-                {{ __('Active Tasks') }}
-                <span class="px-2 py-0.5 bg-primary-100 text-primary-700 text-[10px] rounded-md font-bold">
-                    {{ $this->tasks->count() }}
-                </span>
-            </flux:heading>
-        </div>
+    {{-- Status Filter Bar --}}
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <button type="button"
+            wire:click="selectStatus(null)"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null($selectedStatus),
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null($selectedStatus),
+            ])>
+            <span>{{ __('All Tasks') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => is_null($selectedStatus),
+                'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' => !is_null($selectedStatus),
+            ])>
+                {{ $this->allTasks->count() }}
+            </span>
+        </button>
 
+        <button type="button"
+            wire:click="selectStatus('{{ TaskStatus::Open->value }}')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::Open->value,
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::Open->value,
+            ])>
+            <span>{{ __('Open') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::Open->value,
+                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $selectedStatus !== TaskStatus::Open->value,
+            ])>
+                {{ $this->openCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('{{ TaskStatus::InProgress->value }}')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::InProgress->value,
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::InProgress->value,
+            ])>
+            <span>{{ __('In Progress') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::InProgress->value,
+                'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' => $selectedStatus !== TaskStatus::InProgress->value,
+            ])>
+                {{ $this->inProgressCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('{{ TaskStatus::UnderReview->value }}')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::UnderReview->value,
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::UnderReview->value,
+            ])>
+            <flux:icon.clock variant="mini" class="size-3.5" />
+            <span>{{ __('Under Review') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::UnderReview->value,
+                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $selectedStatus !== TaskStatus::UnderReview->value,
+            ])>
+                {{ $this->underReviewCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('{{ TaskStatus::RevisionRequested->value }}')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::RevisionRequested->value,
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::RevisionRequested->value,
+            ])>
+            <flux:icon.arrow-path variant="mini" class="size-3.5" />
+            <span>{{ __('Revision Requested') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::RevisionRequested->value,
+                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $selectedStatus !== TaskStatus::RevisionRequested->value,
+            ])>
+                {{ $this->revisionCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('{{ TaskStatus::Completed->value }}')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::Completed->value,
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::Completed->value,
+            ])>
+            ✓ <span>{{ __('Completed') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::Completed->value,
+                'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => $selectedStatus !== TaskStatus::Completed->value,
+            ])>
+                {{ $this->completedCount }}
+            </span>
+        </button>
+    </div>
+
+    {{-- Tasks Grid --}}
+    <div class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             @forelse ($this->tasks as $task)
                 <flux:card wire:key="task-{{ $task->id }}"
@@ -192,18 +348,70 @@ new #[Title('My Tasks')] class extends Component {
                         <flux:icon.briefcase class="size-8 sm:size-10 text-primary-500" />
                     </div>
                     <flux:heading level="4" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
-                        {{ __('Ready to start something new?') }}
+                        {{ __('No tasks found') }}
                     </flux:heading>
                     <flux:subheading class="text-center max-w-xs mb-6 sm:mb-8 text-xs sm:text-sm">
-                        {{ __('You haven\'t posted any tasks yet. Create your first task to find great talent.') }}
+                        {{ __('There are no tasks matching the selected status filter.') }}
                     </flux:subheading>
                     <flux:button variant="primary"
                         class="bg-primary-600 hover:bg-primary-700 text-white rounded-xl px-6 py-3 font-bold"
                         :href="route('client.tasks.create')" wire:navigate>
-                        {{ __('Get Started') }}
+                        {{ __('Post New Task') }}
                     </flux:button>
                 </div>
             @endforelse
         </div>
+
+        {{-- Custom Compact Livewire Pagination --}}
+        @if ($this->tasks->hasPages())
+            <div class="pt-6 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 dark:border-slate-800">
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    {{ __('Showing') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->tasks->firstItem() }}</span>-{{ $this->tasks->lastItem() }} {{ __('of') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->tasks->total() }}</span>
+                </p>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    {{-- Previous Button --}}
+                    @if ($this->tasks->onFirstPage())
+                        <button disabled type="button"
+                            class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
+                            {{ __('Prev') }}
+                        </button>
+                    @else
+                        <button type="button" wire:click="previousPage('page')" wire:loading.attr="disabled"
+                            class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
+                            {{ __('Prev') }}
+                        </button>
+                    @endif
+
+                    {{-- Page Number Buttons --}}
+                    @for ($p = 1; $p <= $this->tasks->lastPage(); $p++)
+                        @if ($p == $this->tasks->currentPage())
+                            <span
+                                class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl bg-primary-600 text-white font-black text-xs shadow-md shadow-primary-500/20">
+                                {{ $p }}
+                            </span>
+                        @else
+                            <button type="button" wire:click="gotoPage({{ $p }}, 'page')" wire:loading.attr="disabled"
+                                class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all font-bold text-xs shadow-xs active:scale-95 disabled:opacity-50">
+                                {{ $p }}
+                            </button>
+                        @endif
+                    @endfor
+
+                    {{-- Next Button --}}
+                    @if ($this->tasks->hasMorePages())
+                        <button type="button" wire:click="nextPage('page')" wire:loading.attr="disabled"
+                            class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
+                            {{ __('Next') }}
+                        </button>
+                    @else
+                        <button disabled type="button"
+                            class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
+                            {{ __('Next') }}
+                        </button>
+                    @endif
+                </div>
+            </div>
+        @endif
     </div>
 </div>
