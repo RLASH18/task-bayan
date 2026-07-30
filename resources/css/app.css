@@ -178,3 +178,64 @@ emoji-picker {
     --outline-color: #10b981;
     --category-emoji-size: 1.1rem;
 }
+
+/* Chat Input Custom Micro Scrollbar (Removes scrollbar-width to force WebKit engine and hide < > arrows in Chrome 121+) */
+.chat-input-scrollbar {
+    overflow-x: hidden !important;
+}
+
+.chat-input-scrollbar::-webkit-scrollbar {
+    width: 4px !important;
+    height: 4px !important;
+}
+
+/* Hide ALL < > stepper arrow buttons */
+.chat-input-scrollbar::-webkit-scrollbar-button,
+.chat-input-scrollbar::-webkit-scrollbar-button:start,
+.chat-input-scrollbar::-webkit-scrollbar-button:end,
+.chat-input-scrollbar::-webkit-scrollbar-button:single-button,
+.chat-input-scrollbar::-webkit-scrollbar-button:vertical:decrement,
+.chat-input-scrollbar::-webkit-scrollbar-button:vertical:increment,
+.chat-input-scrollbar::-webkit-scrollbar-button:horizontal:decrement,
+.chat-input-scrollbar::-webkit-scrollbar-button:horizontal:increment,
+.chat-input-scrollbar::-webkit-scrollbar-corner {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+.chat-input-scrollbar::-webkit-scrollbar-track,
+.chat-input-scrollbar::-webkit-scrollbar-track-piece {
+    background: transparent !important;
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
+}
+
+/* Hidden thumb by default, visible on hover or focus */
+.chat-input-scrollbar::-webkit-scrollbar-thumb {
+    background: transparent !important;
+    border-radius: 9999px !important;
+    transition: background-color 0.2s ease;
+}
+
+.chat-input-scrollbar:hover::-webkit-scrollbar-thumb,
+.chat-input-scrollbar:focus::-webkit-scrollbar-thumb,
+.chat-input-scrollbar:focus-within::-webkit-scrollbar-thumb,
+.chat-input-scrollbar:active::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.5) !important;
+}
+
+.chat-input-scrollbar:hover::-webkit-scrollbar-thumb:hover {
+    background: rgba(5, 150, 105, 0.8) !important;
+}
+
+.dark .chat-input-scrollbar:hover::-webkit-scrollbar-thumb,
+.dark .chat-input-scrollbar:focus::-webkit-scrollbar-thumb,
+.dark .chat-input-scrollbar:focus-within::-webkit-scrollbar-thumb,
+.dark .chat-input-scrollbar:active::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.6) !important;
+}
+
+.dark .chat-input-scrollbar:hover::-webkit-scrollbar-thumb:hover {
+    background: rgba(16, 185, 129, 0.8) !important;
+}

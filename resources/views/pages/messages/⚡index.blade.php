@@ -446,13 +446,13 @@ new #[Title('Messages')] class extends Component {
                         </div>
                     @endif
 
-                    <form wire:submit.prevent="sendMessage" class="flex items-center gap-1.5 sm:gap-2">
+                    <form wire:submit.prevent="sendMessage" class="flex items-end gap-1.5 sm:gap-2">
                         {{-- Hidden Image Upload Input --}}
                         <input type="file" wire:model="attachment" accept="image/*" class="hidden" id="chat-attachment-input" />
 
                         {{-- Messenger Action Icon 1: Photo Upload --}}
                         <label for="chat-attachment-input"
-                            class="size-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                            class="size-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center cursor-pointer transition-colors shrink-0 mb-0.5"
                             title="{{ __('Attach Image') }}">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -461,22 +461,60 @@ new #[Title('Messages')] class extends Component {
 
                         {{-- Messenger Action Icon 2: Attachment File --}}
                         <label for="chat-attachment-input"
-                            class="size-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 hidden sm:flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                            class="size-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 hidden sm:flex items-center justify-center cursor-pointer transition-colors shrink-0 mb-0.5"
                             title="{{ __('Attach File') }}">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                             </svg>
                         </label>
 
-                        {{-- Messenger Pill Input Bar with Alpine & Web Component Emoji Picker --}}
-                        <div x-data="{ openEmoji: false }" class="flex-1 relative flex items-center">
-                            <input type="text" wire:model="form.message" id="chat-message-input"
-                                placeholder="{{ __('Aa') }}"
-                                class="w-full pl-4 pr-10 py-2 sm:py-2.5 bg-slate-100 dark:bg-slate-800/80 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400/80 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all font-medium" />
 
-                            {{-- Emoji Icon Toggle with Smooth Transition to Close Icon --}}
+                        {{-- Messenger Auto-Expanding Textarea Input Bar --}}
+                        <div x-data="{ 
+                            openEmoji: false,
+                            resize() {
+                                if (!$refs.input.value || $refs.input.value.trim() === '') {
+                                    $refs.input.style.height = '38px';
+                                } else {
+                                    $refs.input.style.height = 'auto';
+                                    const scrollH = $refs.input.scrollHeight;
+                                    $refs.input.style.height = Math.max(Math.min(scrollH, 140), 38) + 'px';
+                                }
+                                const container = document.getElementById('chat-messages-container');
+                                if (container) {
+                                    container.scrollTop = container.scrollHeight;
+                                }
+                            }
+                        }" 
+                        x-init="
+                            $nextTick(() => resize());
+                            $watch('$wire.form.message', val => {
+                                if (!val || val.trim() === '') {
+                                    $refs.input.style.height = '38px';
+                                } else {
+                                    $nextTick(() => resize());
+                                }
+                                const container = document.getElementById('chat-messages-container');
+                                if (container) {
+                                    container.scrollTop = container.scrollHeight;
+                                }
+                            });
+                        "
+                        class="flex-1 relative flex items-end bg-slate-100 dark:bg-slate-800/80 rounded-2xl focus-within:ring-2 focus-within:ring-emerald-500/50 transition-all">
+                            
+                            <textarea x-ref="input"
+                                wire:model="form.message"
+                                id="chat-message-input"
+                                rows="1"
+                                @input="resize()"
+                                @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); $wire.sendMessage(); $nextTick(() => resize()); }"
+                                placeholder="{{ __('Aa') }}"
+                                class="w-full pl-4 pr-10 py-2 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400/80 border-0 rounded-2xl focus:outline-none focus:ring-0 font-medium resize-none max-h-36 leading-normal overflow-x-hidden overflow-y-auto chat-input-scrollbar"
+                                style="height: 38px; min-height: 38px;"></textarea>
+
+                            {{-- Emoji Icon Toggle (Positioned to the left of the scrollbar) --}}
                             <button type="button" @click="openEmoji = !openEmoji" 
-                                class="absolute right-3 text-slate-400 hover:text-emerald-500 transition-all duration-200 shrink-0 cursor-pointer" 
+                                class="absolute right-3.5 bottom-2 text-slate-400 hover:text-emerald-500 transition-all duration-200 shrink-0 cursor-pointer" 
                                 :title="openEmoji ? '{{ __('Close emoji picker') }}' : '{{ __('Choose an emoji') }}'">
                                 {{-- Smile Emoji Icon --}}
                                 <svg x-show="! openEmoji" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-75 rotate-45" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -502,7 +540,7 @@ new #[Title('Messages')] class extends Component {
                                 {{-- Quick Reaction Shortcuts --}}
                                 <div class="flex items-center justify-between px-2 py-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 rounded-xl">
                                     <template x-for="qEmoji in ['👍', '❤️', '😂', '🔥', '🎉', '💯', '🙏', '👏']">
-                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji;" 
+                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji; $nextTick(() => resize());" 
                                             class="text-base sm:text-lg hover:scale-125 transition-transform p-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60">
                                             <span x-text="qEmoji"></span>
                                         </button>
@@ -511,14 +549,14 @@ new #[Title('Messages')] class extends Component {
 
                                 {{-- Full Web Component Emoji Picker --}}
                                 <emoji-picker class="emerald-picker" 
-                                    x-on:emoji-click="$wire.form.message = ($wire.form.message || '') + $event.detail.unicode;"
+                                    x-on:emoji-click="$wire.form.message = ($wire.form.message || '') + $event.detail.unicode; $nextTick(() => resize());"
                                     style="--num-columns: 8; --emoji-size: 1.2rem; --border-color: transparent; height: 300px; width: 100%;"></emoji-picker>
                             </div>
                         </div>
 
                         {{-- Messenger Round Send Button --}}
-                        <button type="submit" wire:loading.attr="disabled" wire:target="sendMessage, form.attachment"
-                            class="size-9 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center transition-all shadow-md shadow-emerald-600/30 disabled:opacity-50 shrink-0 cursor-pointer"
+                        <button type="submit" wire:loading.attr="disabled" wire:target="sendMessage, attachment"
+                            class="size-9 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center transition-all shadow-md shadow-emerald-600/30 disabled:opacity-50 shrink-0 cursor-pointer mb-0.5"
                             title="{{ __('Send message') }}">
                             <svg class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
