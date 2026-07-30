@@ -23,6 +23,11 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
     public function getForFreelancer(int $freelancerId, ?string $status = null, int $perPage = 10): LengthAwarePaginator;
 
     /**
+     * Get all applications submitted by a specific freelancer.
+     */
+    public function getAllForFreelancer(int $freelancerId): Collection;
+
+    /**
      * Withdraw a pending application submitted by a specific freelancer.
      */
     public function withdraw(int $id, int $freelancerId): bool;

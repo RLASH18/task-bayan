@@ -43,6 +43,13 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ->paginate($perPage);
     }
 
+    public function getAllForFreelancer(int $freelancerId): Collection
+    {
+        return $this->query()
+            ->where('freelancer_id', $freelancerId)
+            ->get();
+    }
+
     public function withdraw(int $id, int $freelancerId): bool
     {
         return $this->query()

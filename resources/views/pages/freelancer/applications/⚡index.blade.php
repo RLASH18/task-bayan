@@ -46,12 +46,42 @@ new #[Title('My Applications')] class extends Component {
     }
 
     #[Computed]
+    public function allApplications()
+    {
+        return app(TaskApplicationRepositoryInterface::class)->getAllForFreelancer(auth()->id());
+    }
+
+    #[Computed]
     public function applications()
     {
         return app(TaskApplicationRepositoryInterface::class)->getForFreelancer(
             auth()->id(),
             $this->tab == 'all' ? null : $this->tab
         );
+    }
+
+    #[Computed]
+    public function pendingCount(): int
+    {
+        return $this->allApplications->where('status', ApplicationStatus::Pending)->count();
+    }
+
+    #[Computed]
+    public function acceptedCount(): int
+    {
+        return $this->allApplications->where('status', ApplicationStatus::Accepted)->count();
+    }
+
+    #[Computed]
+    public function rejectedCount(): int
+    {
+        return $this->allApplications->where('status', ApplicationStatus::Rejected)->count();
+    }
+
+    #[Computed]
+    public function withdrawnCount(): int
+    {
+        return $this->allApplications->where('status', ApplicationStatus::Withdrawn)->count();
     }
 }; ?>
 
@@ -87,20 +117,94 @@ new #[Title('My Applications')] class extends Component {
         </div>
     </section>
 
-    {{-- Filter Tabs --}}
-    <div
-        class="flex items-center gap-2 sm:gap-3 overflow-x-auto px-1.5 pt-1.5 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800 custom-scrollbar">
-        @foreach (['all' => 'All', 'pending' => 'Pending', 'accepted' => 'Accepted', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn'] as $key => $label)
-            <button wire:click="setTab('{{ $key }}')" @class([
-                'px-4 sm:px-6 py-2 sm:py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap',
-                'bg-primary-600 text-white shadow-md shadow-primary-500/20 scale-105' =>
-                    $this->tab === $key,
-                'bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:bg-slate-900 dark:text-slate-400' =>
-                    $this->tab !== $key,
+    {{-- Status Filter Bar --}}
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <button type="button"
+            wire:click="setTab('all')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'all',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'all',
             ])>
-                {{ __($label) }}
-            </button>
-        @endforeach
+            <span>{{ __('All Proposals') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $this->tab === 'all',
+                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => $this->tab !== 'all',
+            ])>
+                {{ $this->allApplications->count() }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="setTab('pending')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'pending',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'pending',
+            ])>
+            <flux:icon.clock variant="mini" class="size-3.5" />
+            <span>{{ __('Pending') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $this->tab === 'pending',
+                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $this->tab !== 'pending',
+            ])>
+                {{ $this->pendingCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="setTab('accepted')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'accepted',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'accepted',
+            ])>
+            ✓ <span>{{ __('Accepted') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $this->tab === 'accepted',
+                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $this->tab !== 'accepted',
+            ])>
+                {{ $this->acceptedCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="setTab('rejected')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'rejected',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'rejected',
+            ])>
+            <flux:icon.x-mark variant="mini" class="size-3.5" />
+            <span>{{ __('Rejected') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $this->tab === 'rejected',
+                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $this->tab !== 'rejected',
+            ])>
+                {{ $this->rejectedCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="setTab('withdrawn')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'withdrawn',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'withdrawn',
+            ])>
+            <span>{{ __('Withdrawn') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $this->tab === 'withdrawn',
+                'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => $this->tab !== 'withdrawn',
+            ])>
+                {{ $this->withdrawnCount }}
+            </span>
+        </button>
     </div>
 
     {{-- Mobile Card List (visible < md) --}}
