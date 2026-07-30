@@ -225,89 +225,94 @@ new #[Title('My Jobs')] class extends Component {
 
     {{-- Status Filter Bar --}}
     <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button type="button"
-            wire:click="selectStatus(null)"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null($selectedStatus),
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null($selectedStatus),
-            ])>
+        <button type="button" wire:click="selectStatus(null)" @class([
+            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null(
+                $selectedStatus),
+            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null(
+                $selectedStatus),
+        ])>
             <span>{{ __('All Jobs') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
                 'bg-emerald-800/50 text-white' => is_null($selectedStatus),
-                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => !is_null($selectedStatus),
+                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => !is_null(
+                    $selectedStatus),
             ])>
                 {{ $this->allJobs->count() }}
             </span>
         </button>
 
-        <button type="button"
-            wire:click="selectStatus('in_progress')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'in_progress',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'in_progress',
-            ])>
+        <button type="button" wire:click="selectStatus('in_progress')" @class([
+            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
+                $selectedStatus === 'in_progress',
+            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
+                $selectedStatus !== 'in_progress',
+        ])>
             <flux:icon.bolt variant="mini" class="size-3.5" />
             <span>{{ __('In Progress') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
                 'bg-emerald-800/50 text-white' => $selectedStatus === 'in_progress',
-                'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' => $selectedStatus !== 'in_progress',
+                'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' =>
+                    $selectedStatus !== 'in_progress',
             ])>
                 {{ $this->inProgressCount }}
             </span>
         </button>
 
-        <button type="button"
-            wire:click="selectStatus('under_review')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'under_review',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'under_review',
-            ])>
+        <button type="button" wire:click="selectStatus('under_review')" @class([
+            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
+                $selectedStatus === 'under_review',
+            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
+                $selectedStatus !== 'under_review',
+        ])>
             <flux:icon.clock variant="mini" class="size-3.5" />
             <span>{{ __('Under Review') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
                 'bg-emerald-800/50 text-white' => $selectedStatus === 'under_review',
-                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $selectedStatus !== 'under_review',
+                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' =>
+                    $selectedStatus !== 'under_review',
             ])>
                 {{ $this->underReviewCount }}
             </span>
         </button>
 
-        <button type="button"
-            wire:click="selectStatus('revision_requested')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'revision_requested',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'revision_requested',
-            ])>
+        <button type="button" wire:click="selectStatus('revision_requested')" @class([
+            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
+                $selectedStatus === 'revision_requested',
+            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
+                $selectedStatus !== 'revision_requested',
+        ])>
             <flux:icon.arrow-path variant="mini" class="size-3.5" />
             <span>{{ __('Revision Requested') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
                 'bg-emerald-800/50 text-white' => $selectedStatus === 'revision_requested',
-                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $selectedStatus !== 'revision_requested',
+                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' =>
+                    $selectedStatus !== 'revision_requested',
             ])>
                 {{ $this->revisionCount }}
             </span>
         </button>
 
-        <button type="button"
-            wire:click="selectStatus('completed')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'completed',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'completed',
-            ])>
+        <button type="button" wire:click="selectStatus('completed')" @class([
+            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
+                $selectedStatus === 'completed',
+            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
+                $selectedStatus !== 'completed',
+        ])>
             ✓ <span>{{ __('Completed') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
                 'bg-emerald-800/50 text-white' => $selectedStatus === 'completed',
-                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $selectedStatus !== 'completed',
+                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' =>
+                    $selectedStatus !== 'completed',
             ])>
                 {{ $this->completedCount }}
             </span>
@@ -339,7 +344,8 @@ new #[Title('My Jobs')] class extends Component {
                                 class="text-lg sm:text-2xl font-bold group-hover:text-primary-600 transition-colors leading-snug break-words">
                                 {{ $job->task->title }}
                             </flux:heading>
-                            <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <p
+                                class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                 <flux:icon.user variant="mini" class="size-3.5" />
                                 {{ __('Client: ') }} <span
                                     class="font-bold text-slate-700 dark:text-slate-200">{{ $job->task->client->name }}</span>
@@ -374,7 +380,8 @@ new #[Title('My Jobs')] class extends Component {
                             $latestSub = $job->task->submissions->last();
                         @endphp
                         @if ($latestSub && $latestSub->client_feedback)
-                            <div class="p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl space-y-1">
+                            <div
+                                class="p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl space-y-1">
                                 <p class="text-xs font-bold text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
                                     <flux:icon.exclamation-triangle variant="mini" class="size-4 text-rose-600" />
                                     {{ __('Client Revision Feedback:') }}
@@ -390,20 +397,24 @@ new #[Title('My Jobs')] class extends Component {
                     <div
                         class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 p-3.5 sm:p-5 bg-slate-50 dark:bg-slate-800/50 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800">
                         <div>
-                            <p class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
+                            <p
+                                class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
                                 {{ __('Agreed Price') }}</p>
                             <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                                 ₱{{ number_format($job->proposed_amount) }}</p>
                         </div>
                         <div>
-                            <p class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
+                            <p
+                                class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
                                 {{ __('Duration') }}</p>
                             <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                                 {{ $job->proposed_duration_days }} <span
-                                    class="text-xs sm:text-sm font-medium text-slate-500">{{ __('days') }}</span></p>
+                                    class="text-xs sm:text-sm font-medium text-slate-500">{{ __('days') }}</span>
+                            </p>
                         </div>
                         <div class="col-span-2">
-                            <p class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
+                            <p
+                                class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
                                 {{ __('Deadline') }}</p>
                             <p class="text-base sm:text-lg font-black text-primary-600 dark:text-primary-400">
                                 {{ $job->task->deadline ? Carbon::parse($job->task->deadline)->format('M d, Y') : __('Not set') }}
@@ -414,16 +425,17 @@ new #[Title('My Jobs')] class extends Component {
                     {{-- Actions --}}
                     <div
                         class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 justify-end pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800">
-                        <flux:button variant="subtle" icon="chat-bubble-left-right" class="w-full sm:w-auto font-bold text-xs py-2.5 rounded-xl border border-slate-200 dark:border-slate-700"
+                        <flux:button variant="subtle" icon="chat-bubble-left-right"
+                            class="w-full sm:w-auto font-bold text-xs py-2.5 rounded-xl border border-slate-200 dark:border-slate-700"
                             wire:click="startChat({{ $job->task->client_id }}, {{ $job->task->id }})">
                             {{ __('Message Client') }}
                         </flux:button>
-                        <flux:button variant="ghost" class="w-full sm:w-auto text-slate-500 hover:text-slate-800 font-bold text-xs py-2.5"
+                        <flux:button variant="ghost"
+                            class="w-full sm:w-auto text-slate-500 hover:text-slate-800 font-bold text-xs py-2.5"
                             wire:click="openExtensionModal({{ $job->id }})">
                             {{ __('Request Extension') }}
                         </flux:button>
-                        <button type="button"
-                            wire:click="openSubmitWorkModal({{ $job->task->id }})"
+                        <button type="button" wire:click="openSubmitWorkModal({{ $job->task->id }})"
                             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md shadow-emerald-600/30 text-xs transition-all cursor-pointer border-0">
                             <flux:icon.arrow-up-tray class="size-4 text-white" />
                             <span>{{ $job->task->status === TaskStatus::RevisionRequested ? __('Submit Revised Work') : __('Submit Deliverables') }}</span>
@@ -436,7 +448,8 @@ new #[Title('My Jobs')] class extends Component {
                     <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-800 rounded-full shadow-md mb-4 sm:mb-6">
                         <flux:icon.briefcase class="size-8 sm:size-10 text-primary-500" />
                     </div>
-                    <flux:heading level="4" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    <flux:heading level="4"
+                        class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
                         {{ __('No active jobs right now') }}
                     </flux:heading>
                     <flux:subheading class="text-center max-w-xs mb-6 sm:mb-8 text-xs sm:text-sm">
@@ -450,61 +463,12 @@ new #[Title('My Jobs')] class extends Component {
                 </div>
             @endforelse
 
-            {{-- Custom Compact Livewire Pagination --}}
-            @if ($this->jobs->hasPages())
-                <div class="pt-6 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 dark:border-slate-800">
-                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">
-                        {{ __('Showing') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->jobs->firstItem() }}</span>-{{ $this->jobs->lastItem() }} {{ __('of') }} <span class="font-extrabold text-slate-900 dark:text-white">{{ $this->jobs->total() }}</span>
-                    </p>
+            {{-- Reusable Pagination --}}
+            <x-pagination :paginator="$this->jobs" />
+        </div>
 
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        {{-- Previous Button --}}
-                        @if ($this->jobs->onFirstPage())
-                            <button disabled type="button"
-                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
-                                &larr; {{ __('Prev') }}
-                            </button>
-                        @else
-                            <button type="button" wire:click="previousPage('page')" wire:loading.attr="disabled"
-                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
-                                &larr; {{ __('Prev') }}
-                            </button>
-                        @endif
-
-                        {{-- Page Number Buttons --}}
-                        @for ($p = 1; $p <= $this->jobs->lastPage(); $p++)
-                            @if ($p == $this->jobs->currentPage())
-                                <span
-                                    class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl bg-primary-600 text-white font-black text-xs shadow-md shadow-primary-500/20">
-                                    {{ $p }}
-                                </span>
-                            @else
-                                <button type="button" wire:click="gotoPage({{ $p }}, 'page')" wire:loading.attr="disabled"
-                                    class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all font-bold text-xs shadow-xs active:scale-95 disabled:opacity-50">
-                                    {{ $p }}
-                                </button>
-                            @endif
-                        @endfor
-
-                        {{-- Next Button --}}
-                        @if ($this->jobs->hasMorePages())
-                            <button type="button" wire:click="nextPage('page')" wire:loading.attr="disabled"
-                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 transition-all text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50">
-                                {{ __('Next') }} &rarr;
-                            </button>
-                        @else
-                            <button disabled type="button"
-                                class="shrink-0 h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-300 dark:text-slate-700 text-xs font-bold cursor-not-allowed">
-                                {{ __('Next') }} &rarr;
-                            </button>
-                        @endif
-                    </div>
-                </div>
-            @endif
+        @include('pages.freelancer.jobs.partials.complete-modal')
+        @include('pages.freelancer.jobs.partials.extension-modal')
+        @include('pages.freelancer.jobs.partials.submit-work-modal')
     </div>
-
-    @include('pages.freelancer.jobs.partials.complete-modal')
-    @include('pages.freelancer.jobs.partials.extension-modal')
-    @include('pages.freelancer.jobs.partials.submit-work-modal')
-</div>
 </div>

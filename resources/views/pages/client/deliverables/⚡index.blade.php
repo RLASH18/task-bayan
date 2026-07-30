@@ -11,10 +11,24 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 new #[Title('Work Deliverables')] class extends Component {
+    use WithPagination;
+
     #[Url(as: 'status')]
     public ?string $selectedStatus = null;
+
+    public function updatedSelectedStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function selectStatus(?string $status = null)
+    {
+        $this->selectedStatus = $status;
+        $this->resetPage();
+    }
 
     public bool $showRevisionModal = false;
     public ?int $selectedSubmissionId = null;
@@ -48,13 +62,11 @@ new #[Title('Work Deliverables')] class extends Component {
     #[Computed]
     public function submissions()
     {
-        if (! $this->selectedStatus) {
-            return $this->allSubmissions;
-        }
-
-        return $this->allSubmissions->filter(function ($sub) {
-            return $sub->status->value === $this->selectedStatus;
-        });
+        return app(TaskSubmissionRepositoryInterface::class)->getPaginatedForClient(
+            clientId: auth()->id(),
+            status: $this->selectedStatus,
+            perPage: 6
+        );
     }
 
     #[Computed]
@@ -73,11 +85,6 @@ new #[Title('Work Deliverables')] class extends Component {
     public function approvedCount(): int
     {
         return $this->allSubmissions->where('status', SubmissionStatus::Approved)->count();
-    }
-
-    public function selectStatus(?string $status = null)
-    {
-        $this->selectedStatus = $status;
     }
 
     public function approveSubmission(int $submissionId, TaskSubmissionService $submissionService)
@@ -365,6 +372,9 @@ new #[Title('Work Deliverables')] class extends Component {
                 </flux:subheading>
             </div>
         @endforelse
+
+        {{-- Reusable Pagination --}}
+        <x-pagination :paginator="$this->submissions" />
     </div>
 
     {{-- Client Revision Modal --}}

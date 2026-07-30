@@ -24,6 +24,11 @@ interface TaskSubmissionRepositoryInterface extends BaseRepositoryInterface
     public function getLatestForTask(int $taskId): ?TaskSubmission;
 
     /**
+     * Get paginated submissions for tasks owned by a client, optionally filtered by status.
+     */
+    public function getPaginatedForClient(int $clientId, ?string $status = null, int $perPage = 6): \Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+    /**
      * Update the status and client feedback of a submission.
      */
     public function updateStatus(int $id, SubmissionStatus $status, ?string $clientFeedback = null): bool;

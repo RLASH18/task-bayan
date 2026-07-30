@@ -41,6 +41,16 @@ class TaskSubmissionRepository extends BaseRepository implements TaskSubmissionR
             ->first();
     }
 
+    public function getPaginatedForClient(int $clientId, ?string $status = null, int $perPage = 6): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    {
+        return $this->query()
+            ->whereHas('task', fn ($q) => $q->where('client_id', $clientId))
+            ->when($status, fn ($q) => $q->where('status', SubmissionStatus::from($status)))
+            ->with(['freelancer', 'task.category'])
+            ->latest()
+            ->paginate($perPage);
+    }
+
     public function updateStatus(int $id, SubmissionStatus $status, ?string $clientFeedback = null): bool
     {
         return $this->update($id, [
