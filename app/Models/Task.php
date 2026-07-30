@@ -64,4 +64,12 @@ class Task extends Model
     {
         return $this->hasMany(TaskApplication::class);
     }
+
+    /**
+     * Get the work submissions for the task.
+     */
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(TaskSubmission::class);
+    }
 }

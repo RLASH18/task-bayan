@@ -1,21 +1,31 @@
 <?php
 
+use App\Enums\TaskStatus;
 use App\Repositories\Contracts\ConversationRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
+use App\Repositories\Contracts\TaskSubmissionRepositoryInterface;
 use App\Services\Freelancer\TaskService;
+use App\Services\TaskSubmissionService;
+use Carbon\Carbon;
 use Flux\Flux;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 new #[Title('My Jobs')] class extends Component {
+    use WithFileUploads;
     use WithPagination;
 
     public bool $showCompleteModal = false;
     public bool $showExtensionModal = false;
+    public bool $showSubmitWorkModal = false;
+
     public ?int $selectedJobId = null;
+    public ?int $selectedTaskId = null;
 
     #[Validate('required|min:10')]
     public string $completionNote = '';
@@ -25,6 +35,11 @@ new #[Title('My Jobs')] class extends Component {
 
     #[Validate('required|min:10')]
     public string $extensionReason = '';
+
+    #[Validate('required|min:10')]
+    public string $submissionNotes = '';
+    public $submissionAttachment = null;
+    public ?string $submissionLink = '';
 
     #[Computed]
     public function jobs()
@@ -47,6 +62,40 @@ new #[Title('My Jobs')] class extends Component {
         $this->extensionDays = 1;
         $this->extensionReason = '';
         $this->showExtensionModal = true;
+    }
+
+    public function openSubmitWorkModal(int $taskId): void
+    {
+        $this->resetErrorBag();
+        $this->selectedTaskId = $taskId;
+        $this->submissionNotes = '';
+        $this->submissionAttachment = null;
+        $this->submissionLink = '';
+        $this->showSubmitWorkModal = true;
+    }
+
+    public function submitWork(TaskSubmissionService $submissionService): void
+    {
+        $this->validateOnly('submissionNotes');
+
+        $attachmentUrl = null;
+        if ($this->submissionAttachment) {
+            $path = $this->submissionAttachment->store('task-deliverables', 'public');
+            $attachmentUrl = Storage::url($path);
+        }
+
+        $submissionService->submitWork(
+            taskId: $this->selectedTaskId,
+            freelancerId: auth()->id(),
+            notes: $this->submissionNotes,
+            attachmentUrl: $attachmentUrl,
+            submissionLink: $this->submissionLink ?: null
+        );
+
+        $this->showSubmitWorkModal = false;
+        unset($this->jobs);
+
+        Flux::toast(variant: 'success', text: __('Work deliverable submitted successfully! Client notified.'));
     }
 
     public function startChat(int $clientId, int $taskId)
@@ -157,13 +206,45 @@ new #[Title('My Jobs')] class extends Component {
                             </p>
                         </div>
                         <div class="flex-shrink-0">
-                            <flux:badge size="sm"
-                                class="bg-emerald-100 text-emerald-700 border-emerald-200 font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-2.5 py-1">
-                                <flux:icon.bolt variant="mini" class="size-3 mr-1" />
-                                {{ __('In Progress') }}
-                            </flux:badge>
+                            @if ($job->task->status === TaskStatus::UnderReview)
+                                <flux:badge size="sm"
+                                    class="bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-2.5 py-1">
+                                    <flux:icon.clock variant="mini" class="size-3 mr-1" />
+                                    {{ __('Under Review') }}
+                                </flux:badge>
+                            @elseif ($job->task->status === TaskStatus::RevisionRequested)
+                                <flux:badge size="sm"
+                                    class="bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/50 dark:text-rose-300 font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-2.5 py-1">
+                                    <flux:icon.arrow-path variant="mini" class="size-3 mr-1" />
+                                    {{ __('Revision Requested') }}
+                                </flux:badge>
+                            @else
+                                <flux:badge size="sm"
+                                    class="bg-emerald-100 text-emerald-700 border-emerald-200 font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-2.5 py-1">
+                                    <flux:icon.bolt variant="mini" class="size-3 mr-1" />
+                                    {{ __('In Progress') }}
+                                </flux:badge>
+                            @endif
                         </div>
                     </div>
+
+                    {{-- Revision Feedback Banner (if any) --}}
+                    @if ($job->task->status === TaskStatus::RevisionRequested)
+                        @php
+                            $latestSub = $job->task->submissions->last();
+                        @endphp
+                        @if ($latestSub && $latestSub->client_feedback)
+                            <div class="p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl space-y-1">
+                                <p class="text-xs font-bold text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
+                                    <flux:icon.exclamation-triangle variant="mini" class="size-4 text-rose-600" />
+                                    {{ __('Client Revision Feedback:') }}
+                                </p>
+                                <p class="text-xs text-rose-800 dark:text-rose-300 italic font-medium">
+                                    "{{ $latestSub->client_feedback }}"
+                                </p>
+                            </div>
+                        @endif
+                    @endif
 
                     {{-- Key Details --}}
                     <div
@@ -185,7 +266,7 @@ new #[Title('My Jobs')] class extends Component {
                             <p class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-0.5">
                                 {{ __('Deadline') }}</p>
                             <p class="text-base sm:text-lg font-black text-primary-600 dark:text-primary-400">
-                                {{ $job->task->deadline ? \Carbon\Carbon::parse($job->task->deadline)->format('M d, Y') : __('Not set') }}
+                                {{ $job->task->deadline ? Carbon::parse($job->task->deadline)->format('M d, Y') : __('Not set') }}
                             </p>
                         </div>
                     </div>
@@ -201,11 +282,12 @@ new #[Title('My Jobs')] class extends Component {
                             wire:click="openExtensionModal({{ $job->id }})">
                             {{ __('Request Extension') }}
                         </flux:button>
-                        <flux:button variant="primary"
-                            class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md shadow-primary-600/20 text-xs flex items-center justify-center gap-1.5"
-                            wire:click="openCompleteModal({{ $job->id }})" icon="check-circle">
-                            {{ __('Mark as Complete') }}
-                        </flux:button>
+                        <button type="button"
+                            wire:click="openSubmitWorkModal({{ $job->task->id }})"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md shadow-emerald-600/30 text-xs transition-all cursor-pointer border-0">
+                            <flux:icon.arrow-up-tray class="size-4 text-white" />
+                            <span>{{ $job->task->status === TaskStatus::RevisionRequested ? __('Submit Revised Work') : __('Submit Deliverables') }}</span>
+                        </button>
                     </div>
                 </flux:card>
             @empty
@@ -301,4 +383,6 @@ new #[Title('My Jobs')] class extends Component {
 
     @include('pages.freelancer.jobs.partials.complete-modal')
     @include('pages.freelancer.jobs.partials.extension-modal')
+    @include('pages.freelancer.jobs.partials.submit-work-modal')
+</div>
 </div>

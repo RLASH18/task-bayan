@@ -8,11 +8,13 @@ use App\Repositories\Contracts\MessageRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\UserInteractionRepositoryInterface;
+use App\Repositories\Contracts\TaskSubmissionRepositoryInterface;
 use App\Repositories\Eloquents\CategoryRepository;
 use App\Repositories\Eloquents\ConversationRepository;
 use App\Repositories\Eloquents\MessageRepository;
 use App\Repositories\Eloquents\TaskApplicationRepository;
 use App\Repositories\Eloquents\TaskRepository;
+use App\Repositories\Eloquents\TaskSubmissionRepository;
 use App\Repositories\Eloquents\UserInteractionRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         UserInteractionRepositoryInterface::class => UserInteractionRepository::class,
         ConversationRepositoryInterface::class => ConversationRepository::class,
         MessageRepositoryInterface::class => MessageRepository::class,
+        TaskSubmissionRepositoryInterface::class => TaskSubmissionRepository::class,
     ];
 
     /**

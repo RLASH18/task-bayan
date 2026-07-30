@@ -93,6 +93,20 @@ new #[Title('My Tasks')] class extends Component {
                                         <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
                                             {{ __('Open') }}
                                         </span>
+                                    @elseif ($task->status === TaskStatus::UnderReview)
+                                        <span class="px-2.5 py-0.5 bg-amber-500 text-white font-black text-[10px] rounded-md uppercase tracking-wider animate-pulse flex items-center gap-1">
+                                            <flux:icon.clock variant="mini" class="size-3" />
+                                            {{ __('Under Review') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::RevisionRequested)
+                                        <span class="px-2.5 py-0.5 bg-rose-600 text-white font-black text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
+                                            <flux:icon.arrow-path variant="mini" class="size-3" />
+                                            {{ __('Revision Requested') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::Completed)
+                                        <span class="px-2.5 py-0.5 bg-emerald-600 text-white font-black text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
+                                            ✓ {{ __('Completed') }}
+                                        </span>
                                     @elseif ($task->status === TaskStatus::InProgress)
                                         <span class="px-2 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
                                             {{ __('In Progress') }}
@@ -118,6 +132,24 @@ new #[Title('My Tasks')] class extends Component {
                         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed min-h-[2.5rem]">
                             {{ $task->description }}
                         </p>
+
+                        @if ($task->status === TaskStatus::UnderReview)
+                            <div class="pt-1">
+                                <a href="{{ route('client.tasks.applications', $task->id) }}" wire:navigate
+                                    class="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl shadow-md shadow-amber-500/20 transition-all cursor-pointer">
+                                    <flux:icon.arrow-up-tray class="size-4 text-white" />
+                                    <span>{{ __('Review Submitted Deliverable') }} &rarr;</span>
+                                </a>
+                            </div>
+                        @elseif ($task->status === TaskStatus::RevisionRequested)
+                            <div class="pt-1">
+                                <a href="{{ route('client.tasks.applications', $task->id) }}" wire:navigate
+                                    class="w-full inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl shadow-md shadow-rose-600/20 transition-all cursor-pointer">
+                                    <flux:icon.arrow-path class="size-4 text-white" />
+                                    <span>{{ __('View Revision Request') }} &rarr;</span>
+                                </a>
+                            </div>
+                        @endif
 
                         @if ($task->status === TaskStatus::Rejected && $task->rejection_reason)
                             <div class="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 rounded-xl text-xs text-red-700 dark:text-red-300">
