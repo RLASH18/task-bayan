@@ -61,9 +61,15 @@ new #[Title('My Tasks')] class extends Component {
     }
 
     #[Computed]
-    public function revisionCount(): int
+    public function rejectedCount(): int
     {
-        return $this->allTasks->where('status', TaskStatus::RevisionRequested)->count();
+        return $this->allTasks->filter(fn ($t) => $t->status === TaskStatus::Rejected || $t->ai_moderation_status === AiModerationStatus::Rejected)->count();
+    }
+
+    #[Computed]
+    public function completedCount(): int
+    {
+        return $this->allTasks->where('status', TaskStatus::Completed)->count();
     }
 
     #[Computed]
@@ -74,7 +80,7 @@ new #[Title('My Tasks')] class extends Component {
             ['key' => TaskStatus::Open->value, 'label' => __('Open'), 'count' => $this->openCount, 'color' => 'emerald'],
             ['key' => TaskStatus::InProgress->value, 'label' => __('In Progress'), 'count' => $this->inProgressCount, 'icon' => 'bolt', 'color' => 'blue'],
             ['key' => TaskStatus::UnderReview->value, 'label' => __('Under Review'), 'count' => $this->underReviewCount, 'icon' => 'clock', 'color' => 'amber'],
-            ['key' => TaskStatus::RevisionRequested->value, 'label' => __('Revision Requested'), 'count' => $this->revisionCount, 'icon' => 'arrow-path', 'color' => 'rose'],
+            ['key' => TaskStatus::Rejected->value, 'label' => __('Rejected'), 'count' => $this->rejectedCount, 'icon' => 'x-mark', 'color' => 'rose'],
             ['key' => TaskStatus::Completed->value, 'label' => __('Completed'), 'count' => $this->completedCount, 'icon' => 'check', 'color' => 'slate'],
         ];
     }
