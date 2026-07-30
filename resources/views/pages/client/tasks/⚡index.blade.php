@@ -135,7 +135,7 @@ new #[Title('My Tasks')] class extends Component {
 
                         @if ($task->status === TaskStatus::UnderReview)
                             <div class="pt-1">
-                                <a href="{{ route('client.tasks.applications', $task->id) }}" wire:navigate
+                                <a href="{{ route('client.deliverables.index', ['task' => $task->id]) }}" wire:navigate
                                     class="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl shadow-md shadow-amber-500/20 transition-all cursor-pointer">
                                     <flux:icon.arrow-up-tray class="size-4 text-white" />
                                     <span>{{ __('Review Submitted Deliverable') }} &rarr;</span>
@@ -143,7 +143,7 @@ new #[Title('My Tasks')] class extends Component {
                             </div>
                         @elseif ($task->status === TaskStatus::RevisionRequested)
                             <div class="pt-1">
-                                <a href="{{ route('client.tasks.applications', $task->id) }}" wire:navigate
+                                <a href="{{ route('client.deliverables.index', ['task' => $task->id]) }}" wire:navigate
                                     class="w-full inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl shadow-md shadow-rose-600/20 transition-all cursor-pointer">
                                     <flux:icon.arrow-path class="size-4 text-white" />
                                     <span>{{ __('View Revision Request') }} &rarr;</span>

@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('user.type:'.UserType::Freelancer->value)->prefix('freelancer')->name('freelancer.')
     ->group(function () {
-
         // Dashboard
         Route::livewire('dashboard', 'pages::freelancer.dashboard')->name('dashboard');
 

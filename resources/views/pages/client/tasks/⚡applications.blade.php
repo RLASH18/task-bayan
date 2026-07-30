@@ -17,12 +17,6 @@ use Livewire\Component;
 new #[Title('Task Applications')] class extends Component {
     public int $taskId;
 
-    public bool $showRevisionModal = false;
-    public ?int $selectedSubmissionId = null;
-
-    #[Validate('required|min:10')]
-    public string $revisionFeedback = '';
-
     public function mount(int $id)
     {
         $this->taskId = $id;
@@ -45,12 +39,6 @@ new #[Title('Task Applications')] class extends Component {
     public function submissions()
     {
         return app(TaskSubmissionRepositoryInterface::class)->getForTask($this->taskId);
-    }
-
-    #[Computed]
-    public function latestSubmission()
-    {
-        return app(TaskSubmissionRepositoryInterface::class)->getLatestForTask($this->taskId);
     }
 
     #[Computed]
@@ -110,47 +98,6 @@ new #[Title('Task Applications')] class extends Component {
         Flux::toast(variant: 'warning', text: __('Application declined.'));
     }
 
-    public function approveSubmission(int $submissionId, TaskSubmissionService $submissionService)
-    {
-        $submissionService->approveWork(
-            submissionId: $submissionId,
-            clientId: auth()->id()
-        );
-
-        unset($this->task);
-        unset($this->submissions);
-        unset($this->latestSubmission);
-        unset($this->applications);
-
-        Flux::toast(variant: 'success', text: __('Deliverable approved! Task marked as completed.'));
-    }
-
-    public function openRevisionModal(int $submissionId)
-    {
-        $this->resetErrorBag();
-        $this->selectedSubmissionId = $submissionId;
-        $this->revisionFeedback = '';
-        $this->showRevisionModal = true;
-    }
-
-    public function executeRevision(TaskSubmissionService $submissionService)
-    {
-        $this->validateOnly('revisionFeedback');
-
-        $submissionService->requestRevision(
-            submissionId: $this->selectedSubmissionId,
-            clientId: auth()->id(),
-            feedback: $this->revisionFeedback
-        );
-
-        $this->showRevisionModal = false;
-        unset($this->task);
-        unset($this->submissions);
-        unset($this->latestSubmission);
-
-        Flux::toast(variant: 'warning', text: __('Revision request sent to freelancer.'));
-    }
-
     public function startChat(int $freelancerId)
     {
         $conversation = app(ConversationRepositoryInterface::class)->findOrCreateBetween(
@@ -187,112 +134,27 @@ new #[Title('Task Applications')] class extends Component {
         <div class="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 bg-primary-500/20 rounded-full blur-[60px] sm:blur-[80px] pointer-events-none"></div>
     </section>
 
-    {{-- Deliverables & Work Submission Review Section --}}
+    {{-- Deliverables Link Banner (if any submissions exist) --}}
     @if ($this->submissions->isNotEmpty())
-        <div class="space-y-4">
-            <flux:heading level="2" class="text-lg sm:text-xl font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                <flux:icon.arrow-up-tray class="size-5 text-emerald-600" />
-                {{ __('Work Deliverables & Submissions') }}
-                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] rounded-md font-bold uppercase">
-                    {{ $this->submissions->count() }} {{ __('Submissions') }}
-                </span>
-            </flux:heading>
-
-            @foreach ($this->submissions as $sub)
-                <div @class([
-                    'p-5 sm:p-6 rounded-2xl border transition-all space-y-4 shadow-sm',
-                    'bg-amber-50/50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800' => $sub->status === \App\Enums\SubmissionStatus::Submitted,
-                    'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800' => $sub->status === \App\Enums\SubmissionStatus::Approved,
-                    'bg-rose-50/50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800' => $sub->status === \App\Enums\SubmissionStatus::RevisionRequested,
-                ])>
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/60 dark:border-slate-800">
-                        <div class="flex items-center gap-3">
-                            <div class="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold flex items-center justify-center text-xs shadow-xs">
-                                {{ $sub->freelancer->initials() }}
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-slate-900 dark:text-white text-sm">
-                                    {{ $sub->freelancer->name }}
-                                </h4>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                                    {{ __('Submitted ') }} {{ $sub->created_at->diffForHumans() }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div>
-                            @if ($sub->status === SubmissionStatus::Approved)
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs">
-                                    ✓ {{ __('Approved & Completed') }}
-                                </span>
-                            @elseif ($sub->status === SubmissionStatus::RevisionRequested)
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white shadow-xs">
-                                    {{ __('Revision Requested') }}
-                                </span>
-                            @else
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-xs animate-pulse">
-                                    {{ __('Awaiting Your Review') }}
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Deliverable Summary Notes --}}
-                    <div class="space-y-1">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Deliverable Notes:') }}</p>
-                        <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 whitespace-pre-line bg-white/80 dark:bg-slate-900/60 p-3.5 rounded-xl border border-slate-200/50 dark:border-slate-800">
-                            "{{ $sub->notes }}"
-                        </p>
-                    </div>
-
-                    {{-- Links & File Attachments --}}
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
-                        @if ($sub->submission_link)
-                            <a href="{{ $sub->submission_link }}" target="_blank"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-transform active:scale-95">
-                                <flux:icon.link variant="mini" class="size-4" />
-                                <span>{{ __('Open Project / Demo Link') }}</span>
-                            </a>
-                        @endif
-
-                        @if ($sub->attachment_url)
-                            <a href="{{ asset($sub->attachment_url) }}" target="_blank" download
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-transform active:scale-95">
-                                <flux:icon.arrow-down-tray variant="mini" class="size-4" />
-                                <span>{{ __('Download Deliverable Attachment') }}</span>
-                            </a>
-                        @endif
-                    </div>
-
-                    {{-- Client Feedback (if previously requested revision) --}}
-                    @if ($sub->client_feedback)
-                        <div class="p-3 bg-rose-100/60 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl space-y-1">
-                            <p class="text-[11px] font-bold text-rose-900 dark:text-rose-200">{{ __('Your Previous Feedback:') }}</p>
-                            <p class="text-xs text-rose-800 dark:text-rose-300 italic font-medium">"{{ $sub->client_feedback }}"</p>
-                        </div>
-                    @endif
-
-                    {{-- Action Buttons (for Submitted status) --}}
-                    @if ($sub->status === SubmissionStatus::Submitted)
-                        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-slate-200/60 dark:border-slate-800">
-                            <button type="button"
-                                wire:click="openRevisionModal({{ $sub->id }})"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 active:scale-95 font-bold text-xs px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800 transition-all cursor-pointer">
-                                <flux:icon.arrow-path class="size-4 text-rose-600 dark:text-rose-400" />
-                                <span>{{ __('Request Revision') }}</span>
-                            </button>
-
-                            <button type="button"
-                                wire:click="approveSubmission({{ $sub->id }})"
-                                wire:confirm="Are you sure you want to approve this work? This will mark the task as complete."
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-6 py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 text-xs transition-all cursor-pointer border-0">
-                                <flux:icon.check-circle class="size-4 text-white" />
-                                <span>{{ __('Approve Deliverable & Complete Task') }}</span>
-                            </button>
-                        </div>
-                    @endif
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 dark:from-emerald-950/40 dark:via-teal-950/40 dark:to-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="size-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0 shadow-md">
+                    <flux:icon.arrow-up-tray class="size-5 text-white" />
                 </div>
-            @endforeach
+                <div>
+                    <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">
+                        {{ __('Work Deliverables Available for Review') }}
+                    </h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                        {{ __('The hired freelancer has submitted work files / demo links for this task.') }}
+                    </p>
+                </div>
+            </div>
+
+            <a href="{{ route('client.deliverables.index', ['task' => $this->task->id]) }}" wire:navigate
+                class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md shadow-emerald-600/20 text-xs transition-all shrink-0 cursor-pointer">
+                <span>{{ __('Review Deliverables') }} &rarr;</span>
+            </a>
         </div>
     @endif
 
@@ -478,39 +340,4 @@ new #[Title('Task Applications')] class extends Component {
             @endforelse
         </div>
     </div>
-
-    {{-- Client Revision Modal --}}
-    <flux:modal wire:model="showRevisionModal" class="md:w-lg space-y-6">
-        <div class="space-y-2">
-            <flux:heading level="2" class="text-xl font-bold flex items-center gap-2 text-rose-600">
-                <flux:icon.arrow-path class="size-6 text-rose-600" />
-                {{ __('Request Revision') }}
-            </flux:heading>
-
-            <flux:subheading class="text-xs">
-                {{ __('Provide detailed notes on what needs to be fixed or adjusted by the freelancer.') }}
-            </flux:subheading>
-        </div>
-
-        <form wire:submit="executeRevision" class="space-y-4">
-            <flux:textarea
-                wire:model="revisionFeedback"
-                :label="__('Revision Instructions & Feedback')"
-                :placeholder="__('Please specify exact changes required (e.g., fix color contrast on button, update logo layout)...')"
-                rows="4"
-                required
-            />
-
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <flux:button variant="ghost" wire:click="$set('showRevisionModal', false)" class="font-bold text-xs">
-                    {{ __('Cancel') }}
-                </flux:button>
-                <button type="submit"
-                    class="inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold px-6 py-2.5 rounded-xl shadow-lg shadow-rose-600/30 text-xs transition-all cursor-pointer border-0">
-                    <flux:icon.paper-airplane class="size-4 text-white" />
-                    <span>{{ __('Send Revision Request') }}</span>
-                </button>
-            </div>
-        </form>
-    </flux:modal>
 </div>

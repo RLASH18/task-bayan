@@ -79,6 +79,19 @@
                     </flux:sidebar.item>
                 </flux:sidebar.group>
 
+                @if (auth()->user()->user_type === \App\Enums\UserType::Client)
+                    <flux:sidebar.group :heading="__('Workplace')" class="grid gap-1">
+                        <flux:sidebar.item 
+                            icon="arrow-up-tray" 
+                            :href="route('client.deliverables.index')" 
+                            :current="request()->routeIs('client.deliverables.*')" 
+                            wire:navigate
+                            class="rounded-xl font-semibold transition-all duration-200 data-[current]:bg-emerald-500/10 data-[current]:text-emerald-600 dark:data-[current]:bg-emerald-500/15 dark:data-[current]:text-emerald-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50">
+                            {{ __('Deliverables') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
+
                 @if (auth()->user()->user_type === \App\Enums\UserType::Freelancer)
                     <flux:sidebar.group :heading="__('Workplace')" class="grid gap-1">
                         <flux:sidebar.item 
