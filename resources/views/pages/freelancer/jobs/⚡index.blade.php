@@ -11,6 +11,7 @@ use Flux\Flux;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -27,6 +28,20 @@ new #[Title('My Jobs')] class extends Component {
     public ?int $selectedJobId = null;
     public ?int $selectedTaskId = null;
 
+    #[Url(as: 'status')]
+    public ?string $selectedStatus = null;
+
+    public function updatedSelectedStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function selectStatus(?string $status = null)
+    {
+        $this->selectedStatus = $status;
+        $this->resetPage();
+    }
+
     #[Validate('required|min:10')]
     public string $completionNote = '';
 
@@ -42,9 +57,43 @@ new #[Title('My Jobs')] class extends Component {
     public ?string $submissionLink = '';
 
     #[Computed]
+    public function allJobs()
+    {
+        return app(TaskApplicationRepositoryInterface::class)->getAllJobsForFreelancer(auth()->id());
+    }
+
+    #[Computed]
     public function jobs()
     {
-        return app(TaskApplicationRepositoryInterface::class)->getActiveJobs(auth()->id());
+        return app(TaskApplicationRepositoryInterface::class)->getJobsForFreelancer(
+            freelancerId: auth()->id(),
+            status: $this->selectedStatus,
+            perPage: 6
+        );
+    }
+
+    #[Computed]
+    public function inProgressCount(): int
+    {
+        return $this->allJobs->filter(fn ($j) => $j->task && $j->task->status === TaskStatus::InProgress)->count();
+    }
+
+    #[Computed]
+    public function underReviewCount(): int
+    {
+        return $this->allJobs->filter(fn ($j) => $j->task && $j->task->status === TaskStatus::UnderReview)->count();
+    }
+
+    #[Computed]
+    public function revisionCount(): int
+    {
+        return $this->allJobs->filter(fn ($j) => $j->task && $j->task->status === TaskStatus::RevisionRequested)->count();
+    }
+
+    #[Computed]
+    public function completedCount(): int
+    {
+        return $this->allJobs->filter(fn ($j) => $j->task && $j->task->status === TaskStatus::Completed)->count();
     }
 
     public function openCompleteModal(int $jobId): void
@@ -173,6 +222,97 @@ new #[Title('My Jobs')] class extends Component {
             class="absolute bottom-0 left-0 translate-y-12 -translate-x-12 w-36 h-36 sm:w-48 sm:h-48 bg-secondary-500/20 rounded-full blur-[40px] sm:blur-[60px] pointer-events-none">
         </div>
     </section>
+
+    {{-- Status Filter Bar --}}
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <button type="button"
+            wire:click="selectStatus(null)"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null($selectedStatus),
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null($selectedStatus),
+            ])>
+            <span>{{ __('All Jobs') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => is_null($selectedStatus),
+                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => !is_null($selectedStatus),
+            ])>
+                {{ $this->allJobs->count() }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('in_progress')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'in_progress',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'in_progress',
+            ])>
+            <flux:icon.bolt variant="mini" class="size-3.5" />
+            <span>{{ __('In Progress') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === 'in_progress',
+                'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' => $selectedStatus !== 'in_progress',
+            ])>
+                {{ $this->inProgressCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('under_review')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'under_review',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'under_review',
+            ])>
+            <flux:icon.clock variant="mini" class="size-3.5" />
+            <span>{{ __('Under Review') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === 'under_review',
+                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $selectedStatus !== 'under_review',
+            ])>
+                {{ $this->underReviewCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('revision_requested')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'revision_requested',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'revision_requested',
+            ])>
+            <flux:icon.arrow-path variant="mini" class="size-3.5" />
+            <span>{{ __('Revision Requested') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === 'revision_requested',
+                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $selectedStatus !== 'revision_requested',
+            ])>
+                {{ $this->revisionCount }}
+            </span>
+        </button>
+
+        <button type="button"
+            wire:click="selectStatus('completed')"
+            @class([
+                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
+                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === 'completed',
+                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== 'completed',
+            ])>
+            ✓ <span>{{ __('Completed') }}</span>
+            <span @class([
+                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
+                'bg-emerald-800/50 text-white' => $selectedStatus === 'completed',
+                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $selectedStatus !== 'completed',
+            ])>
+                {{ $this->completedCount }}
+            </span>
+        </button>
+    </div>
 
     {{-- Active Jobs --}}
     <div class="space-y-4 sm:space-y-6">
@@ -331,27 +471,9 @@ new #[Title('My Jobs')] class extends Component {
                             </button>
                         @endif
 
-                        {{-- Compact Max 3 Page Buttons Window --}}
-                        @php
-                            $currentPage = $this->jobs->currentPage();
-                            $lastPage = $this->jobs->lastPage();
-                            if ($lastPage <= 3) {
-                                $start = 1;
-                                $end = $lastPage;
-                            } elseif ($currentPage <= 2) {
-                                $start = 1;
-                                $end = 3;
-                            } elseif ($currentPage >= $lastPage - 1) {
-                                $start = $lastPage - 2;
-                                $end = $lastPage;
-                            } else {
-                                $start = $currentPage - 1;
-                                $end = $currentPage + 1;
-                            }
-                        @endphp
-
-                        @for ($p = $start; $p <= $end; $p++)
-                            @if ($p == $currentPage)
+                        {{-- Page Number Buttons --}}
+                        @for ($p = 1; $p <= $this->jobs->lastPage(); $p++)
+                            @if ($p == $this->jobs->currentPage())
                                 <span
                                     class="shrink-0 size-8 inline-flex items-center justify-center rounded-xl bg-primary-600 text-white font-black text-xs shadow-md shadow-primary-500/20">
                                     {{ $p }}

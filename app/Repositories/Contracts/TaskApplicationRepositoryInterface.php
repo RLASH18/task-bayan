@@ -33,6 +33,16 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
     public function withdraw(int $id, int $freelancerId): bool;
 
     /**
+     * Get paginated accepted (active/completed) jobs for a specific freelancer with optional status filtering.
+     */
+    public function getJobsForFreelancer(int $freelancerId, ?string $status = null, int $perPage = 6): LengthAwarePaginator;
+
+    /**
+     * Get all jobs (accepted/completed) for a specific freelancer.
+     */
+    public function getAllJobsForFreelancer(int $freelancerId): Collection;
+
+    /**
      * Get paginated accepted (active) jobs for a specific freelancer.
      */
     public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator;

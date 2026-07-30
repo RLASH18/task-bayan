@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquents;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\TaskStatus;
 use App\Models\TaskApplication;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -57,6 +58,37 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ->where('freelancer_id', $freelancerId)
             ->where('status', ApplicationStatus::Pending)
             ->update(['status' => ApplicationStatus::Withdrawn]) > 0;
+    }
+
+    public function getJobsForFreelancer(int $freelancerId, ?string $status = null, int $perPage = 6): LengthAwarePaginator
+    {
+        $query = $this->query()
+            ->where('freelancer_id', $freelancerId)
+            ->whereIn('status', [ApplicationStatus::Accepted, ApplicationStatus::Completed])
+            ->with(['task.client', 'task.category', 'task.submissions']);
+
+        if (! empty($status) && strtolower($status) !== 'all') {
+            if ($status === 'in_progress') {
+                $query->whereHas('task', fn ($q) => $q->where('status', TaskStatus::InProgress));
+            } elseif ($status === 'under_review') {
+                $query->whereHas('task', fn ($q) => $q->where('status', TaskStatus::UnderReview));
+            } elseif ($status === 'revision_requested') {
+                $query->whereHas('task', fn ($q) => $q->where('status', TaskStatus::RevisionRequested));
+            } elseif ($status === 'completed') {
+                $query->whereHas('task', fn ($q) => $q->where('status', \App\Enums\TaskStatus::Completed));
+            }
+        }
+
+        return $query->latest()->paginate($perPage);
+    }
+
+    public function getAllJobsForFreelancer(int $freelancerId): Collection
+    {
+        return $this->query()
+            ->where('freelancer_id', $freelancerId)
+            ->whereIn('status', [ApplicationStatus::Accepted, ApplicationStatus::Completed])
+            ->with('task')
+            ->get();
     }
 
     public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator
