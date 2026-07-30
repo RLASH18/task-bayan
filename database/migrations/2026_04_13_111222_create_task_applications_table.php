@@ -20,7 +20,6 @@ return new class extends Migration
             $table->integer('proposed_duration_days');
             $table->text('cover_letter');
             $table->string('status')->default(ApplicationStatus::Pending);
-            $table->text('completion_note')->nullable();
             $table->integer('extension_days')->nullable();
             $table->text('extension_reason')->nullable();
             $table->timestamps();

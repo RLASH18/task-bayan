@@ -3,7 +3,6 @@
 namespace App\Services\Freelancer;
 
 use App\Enums\ApplicationStatus;
-use App\Enums\TaskStatus;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 
@@ -28,24 +27,5 @@ class TaskService
             'status' => ApplicationStatus::Pending,
         ]);
     }
-
-    /**
-     * Mark job as complete and update parent task status.
-     */
-    public function markJobComplete(int $applicationId, int $freelancerId, string $note): bool
-    {
-        $updated = $this->taskAppRepo->markComplete($applicationId, $freelancerId, $note);
-
-        if ($updated) {
-            $application = $this->taskAppRepo->find($applicationId);
-
-            if ($application) {
-                $this->taskRepo->update($application->task_id, [
-                    'status' => TaskStatus::Completed,
-                ]);
-            }
-        }
-
-        return $updated;
-    }
 }
+

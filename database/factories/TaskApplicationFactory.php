@@ -27,7 +27,6 @@ class TaskApplicationFactory extends Factory
             'proposed_duration_days' => fake()->numberBetween(1, 25),
             'cover_letter' => fake()->paragraphs(2, true),
             'status' => fake()->randomElement(ApplicationStatus::cases()),
-            'completion_note' => null,
             'extension_days' => null,
             'extension_reason' => null,
         ];
@@ -60,7 +59,6 @@ class TaskApplicationFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => ApplicationStatus::Completed,
-            'completion_note' => fake()->paragraph(),
         ]);
     }
 

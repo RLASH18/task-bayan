@@ -1,10 +1,11 @@
 <?php
 
 use App\Enums\TaskStatus;
+use App\Livewire\Forms\Freelancer\ExtensionRequestForm;
+use App\Livewire\Forms\Freelancer\SubmitWorkForm;
 use App\Repositories\Contracts\ConversationRepositoryInterface;
 use App\Repositories\Contracts\TaskApplicationRepositoryInterface;
 use App\Repositories\Contracts\TaskSubmissionRepositoryInterface;
-use App\Services\Freelancer\TaskService;
 use App\Services\TaskSubmissionService;
 use Carbon\Carbon;
 use Flux\Flux;
@@ -12,7 +13,6 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
-use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -21,7 +21,9 @@ new #[Title('My Jobs')] class extends Component {
     use WithFileUploads;
     use WithPagination;
 
-    public bool $showCompleteModal = false;
+    public ExtensionRequestForm $extensionForm;
+    public SubmitWorkForm $submitWorkForm;
+
     public bool $showExtensionModal = false;
     public bool $showSubmitWorkModal = false;
 
@@ -41,20 +43,6 @@ new #[Title('My Jobs')] class extends Component {
         $this->selectedStatus = $status;
         $this->resetPage();
     }
-
-    #[Validate('required|min:10')]
-    public string $completionNote = '';
-
-    #[Validate('required|integer|min:1')]
-    public int $extensionDays = 1;
-
-    #[Validate('required|min:10')]
-    public string $extensionReason = '';
-
-    #[Validate('required|min:10')]
-    public string $submissionNotes = '';
-    public $submissionAttachment = null;
-    public ?string $submissionLink = '';
 
     #[Computed]
     public function allJobs()
@@ -96,49 +84,36 @@ new #[Title('My Jobs')] class extends Component {
         return $this->allJobs->filter(fn ($j) => $j->task && $j->task->status === TaskStatus::Completed)->count();
     }
 
-    public function openCompleteModal(int $jobId): void
-    {
-        $this->resetErrorBag();
-        $this->selectedJobId = $jobId;
-        $this->completionNote = '';
-        $this->showCompleteModal = true;
-    }
-
     public function openExtensionModal(int $jobId): void
     {
-        $this->resetErrorBag();
         $this->selectedJobId = $jobId;
-        $this->extensionDays = 1;
-        $this->extensionReason = '';
+        $this->extensionForm->resetForm();
         $this->showExtensionModal = true;
     }
 
     public function openSubmitWorkModal(int $taskId): void
     {
-        $this->resetErrorBag();
         $this->selectedTaskId = $taskId;
-        $this->submissionNotes = '';
-        $this->submissionAttachment = null;
-        $this->submissionLink = '';
+        $this->submitWorkForm->resetForm();
         $this->showSubmitWorkModal = true;
     }
 
     public function submitWork(TaskSubmissionService $submissionService): void
     {
-        $this->validateOnly('submissionNotes');
+        $this->submitWorkForm->validate();
 
         $attachmentUrl = null;
-        if ($this->submissionAttachment) {
-            $path = $this->submissionAttachment->store('task-deliverables', 'public');
+        if ($this->submitWorkForm->attachment) {
+            $path = $this->submitWorkForm->attachment->store('task-deliverables', 'public');
             $attachmentUrl = Storage::url($path);
         }
 
         $submissionService->submitWork(
             taskId: $this->selectedTaskId,
             freelancerId: auth()->id(),
-            notes: $this->submissionNotes,
+            notes: $this->submitWorkForm->notes,
             attachmentUrl: $attachmentUrl,
-            submissionLink: $this->submissionLink ?: null
+            submissionLink: $this->submitWorkForm->link ?: null
         );
 
         $this->showSubmitWorkModal = false;
@@ -158,31 +133,15 @@ new #[Title('My Jobs')] class extends Component {
         return $this->redirect(route('freelancer.messages.index', ['conversation' => $conversation->id]), navigate: true);
     }
 
-    public function executeComplete(TaskService $taskService): void
-    {
-        $this->validateOnly('completionNote');
-
-        $taskService->markJobComplete(
-            $this->selectedJobId,
-            auth()->id(),
-            $this->completionNote
-        );
-
-        $this->showCompleteModal = false;
-
-        Flux::toast(variant: 'success', text: __('Completion request sent to client.'));
-    }
-
     public function executeExtension(TaskApplicationRepositoryInterface $taskAppRepo): void
     {
-        $this->validateOnly('extensionDays');
-        $this->validateOnly('extensionReason');
+        $this->extensionForm->validate();
 
         $taskAppRepo->requestExtension(
             $this->selectedJobId,
             auth()->id(),
-            $this->extensionDays,
-            $this->extensionReason
+            $this->extensionForm->days,
+            $this->extensionForm->reason
         );
 
         $this->showExtensionModal = false;
@@ -386,7 +345,6 @@ new #[Title('My Jobs')] class extends Component {
             <x-pagination :paginator="$this->jobs" />
         </div>
 
-        @include('pages.freelancer.jobs.partials.complete-modal')
         @include('pages.freelancer.jobs.partials.extension-modal')
         @include('pages.freelancer.jobs.partials.submit-work-modal')
     </div>

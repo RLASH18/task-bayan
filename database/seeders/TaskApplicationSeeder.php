@@ -51,7 +51,6 @@ class TaskApplicationSeeder extends Seeder
                     'proposed_duration_days' => max(1, $task->duration_days - 1),
                     'cover_letter' => "Hello! I am highly interested in working on '{$task->title}'. I have over 5 years of experience delivering similar projects with excellent client satisfaction. I am ready to start immediately.",
                     'status' => $status,
-                    'completion_note' => $status === ApplicationStatus::Completed ? 'Completed all milestone deliverables on schedule.' : null,
                 ]
             );
         }

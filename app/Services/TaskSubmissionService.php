@@ -79,7 +79,6 @@ class TaskSubmissionService
         if ($acceptedApp) {
             $this->taskApplicationRepository->update($acceptedApp->id, [
                 'status' => ApplicationStatus::Completed,
-                'completion_note' => $submission->notes,
             ]);
         }
 

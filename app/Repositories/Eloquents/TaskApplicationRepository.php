@@ -101,18 +101,6 @@ class TaskApplicationRepository extends BaseRepository implements TaskApplicatio
             ->paginate($perPage);
     }
 
-    public function markComplete(int $id, int $freelancerId, string $note): bool
-    {
-        return $this->query()
-            ->where('id', $id)
-            ->where('freelancer_id', $freelancerId)
-            ->where('status', ApplicationStatus::Accepted)
-            ->update([
-                'status' => ApplicationStatus::Completed,
-                'completion_note' => $note
-            ]) > 0;
-    }
-
     public function requestExtension(int $id, int $freelancerId, int $days, string $reason): bool
     {
         return $this->query()

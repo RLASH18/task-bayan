@@ -48,11 +48,6 @@ interface TaskApplicationRepositoryInterface extends BaseRepositoryInterface
     public function getActiveJobs(int $freelancerId, int $perPage = 10): LengthAwarePaginator;
 
     /**
-     * Mark an accepted job as completed with a completion note.
-     */
-    public function markComplete(int $id, int $freelancerId, string $note): bool;
-
-    /**
      * Request a deadline extension for an active job.
      */
     public function requestExtension(int $id, int $freelancerId, int $days, string $reason): bool;

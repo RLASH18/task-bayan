@@ -7,8 +7,8 @@
     </div>
 
     <div class="space-y-4">
-        <flux:input type="number" wire:model="extensionDays" :label="__('Additional Days')" min="1" />
-        <flux:textarea wire:model="extensionReason" :label="__('Reason')" rows="3"
+        <flux:input type="number" wire:model="extensionForm.days" :label="__('Additional Days')" min="1" />
+        <flux:textarea wire:model="extensionForm.reason" :label="__('Reason')" rows="3"
             :placeholder="__('Why do you need more time?')" />
     </div>
 

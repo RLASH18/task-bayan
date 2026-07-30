@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'proposed_duration_days',
     'cover_letter',
     'status',
-    'completion_note',
     'extension_days',
     'extension_reason'
 ])]

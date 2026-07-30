@@ -12,7 +12,7 @@
     <form wire:submit="submitWork" class="space-y-4">
         <!-- Deliverable Notes -->
         <flux:textarea
-            wire:model="submissionNotes"
+            wire:model="submitWorkForm.notes"
             :label="__('Deliverable Notes / Instructions')"
             :placeholder="__('Describe the work completed, key changes made, or usage instructions for the client...')"
             rows="4"
@@ -21,7 +21,7 @@
 
         <!-- Demo / Project Link -->
         <flux:input
-            wire:model="submissionLink"
+            wire:model="submitWorkForm.link"
             :label="__('Project Link / Demo URL (Optional)')"
             placeholder="https://github.com/username/project or Figma/Drive link"
             icon="link"
@@ -31,10 +31,10 @@
         <div class="space-y-2">
             <flux:label class="font-bold text-xs">{{ __('Attachment File / ZIP (Optional)') }}</flux:label>
 
-            @if ($submissionAttachment)
+            @if ($submitWorkForm->attachment)
                 @php
-                    $fileName = $submissionAttachment->getClientOriginalName();
-                    $fileBytes = $submissionAttachment->getSize();
+                    $fileName = $submitWorkForm->attachment->getClientOriginalName();
+                    $fileBytes = $submitWorkForm->attachment->getSize();
                     $fileSize = $fileBytes > 1048576 
                         ? number_format($fileBytes / 1048576, 2) . ' MB' 
                         : number_format($fileBytes / 1024, 1) . ' KB';
@@ -47,7 +47,7 @@
                     <div class="flex items-center gap-3 min-w-0">
                         @if ($isImage)
                             <div class="size-11 rounded-xl overflow-hidden shrink-0 border border-emerald-200 dark:border-emerald-800 shadow-xs">
-                                <img src="{{ $submissionAttachment->temporaryUrl() }}" alt="Preview" class="size-full object-cover" />
+                                <img src="{{ $submitWorkForm->attachment->temporaryUrl() }}" alt="Preview" class="size-full object-cover" />
                             </div>
                         @else
                             <div class="size-11 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
@@ -79,7 +79,7 @@
                     </div>
 
                     <button type="button" 
-                        wire:click="$set('submissionAttachment', null)" 
+                        wire:click="$set('submitWorkForm.attachment', null)" 
                         class="p-1.5 rounded-xl hover:bg-rose-100 dark:hover:bg-rose-950/50 text-slate-400 hover:text-rose-600 transition-colors shrink-0 cursor-pointer border-0"
                         title="{{ __('Remove file') }}">
                         <flux:icon.x-mark class="size-4" />
@@ -88,9 +88,9 @@
             @else
                 {{-- Dropzone Area --}}
                 <label for="deliverable-attachment" class="relative block group">
-                    <input type="file" wire:model="submissionAttachment" id="deliverable-attachment" class="hidden" />
+                    <input type="file" wire:model="submitWorkForm.attachment" id="deliverable-attachment" class="hidden" />
                     <div class="p-5 border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl bg-slate-50/50 dark:bg-slate-900/40 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 transition-all text-center cursor-pointer">
-                        <div wire:loading.remove wire:target="submissionAttachment" class="flex flex-col items-center gap-1.5">
+                        <div wire:loading.remove wire:target="submitWorkForm.attachment" class="flex flex-col items-center gap-1.5">
                             <div class="size-10 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center group-hover:scale-110 transition-transform">
                                 <flux:icon.arrow-up-tray class="size-5 text-emerald-600 dark:text-emerald-400" />
                             </div>
@@ -103,7 +103,7 @@
                         </div>
 
                         {{-- Loading Spinner --}}
-                        <div wire:loading.flex wire:target="submissionAttachment" class="flex-col items-center justify-center gap-2 py-3 w-full text-emerald-600">
+                        <div wire:loading.flex wire:target="submitWorkForm.attachment" class="flex-col items-center justify-center gap-2 py-3 w-full text-emerald-600">
                             <svg class="animate-spin size-6 text-emerald-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -113,7 +113,7 @@
                     </div>
                 </label>
             @endif
-            <flux:error name="submissionAttachment" />
+            <flux:error name="submitWorkForm.attachment" />
         </div>
 
         <div class="pt-2 flex flex-col-reverse sm:flex-row gap-2 justify-end">
