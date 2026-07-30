@@ -173,8 +173,8 @@ new #[Title('Work Deliverables')] class extends Component {
             <span>{{ __('All Submissions') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-700/50 text-white' => is_null($selectedStatus),
-                'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' => !is_null($selectedStatus),
+                'bg-emerald-800/50 text-white' => is_null($selectedStatus),
+                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => !is_null($selectedStatus),
             ])>
                 {{ $this->allSubmissions->count() }}
             </span>
@@ -191,8 +191,8 @@ new #[Title('Work Deliverables')] class extends Component {
             <span>{{ __('Awaiting Review') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-700/50 text-white' => $selectedStatus === SubmissionStatus::Submitted->value,
-                'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' => $selectedStatus !== SubmissionStatus::Submitted->value,
+                'bg-emerald-800/50 text-white' => $selectedStatus === SubmissionStatus::Submitted->value,
+                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $selectedStatus !== SubmissionStatus::Submitted->value,
             ])>
                 {{ $this->submittedCount }}
             </span>
@@ -209,8 +209,8 @@ new #[Title('Work Deliverables')] class extends Component {
             <span>{{ __('Revision Requested') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-700/50 text-white' => $selectedStatus === SubmissionStatus::RevisionRequested->value,
-                'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' => $selectedStatus !== SubmissionStatus::RevisionRequested->value,
+                'bg-emerald-800/50 text-white' => $selectedStatus === SubmissionStatus::RevisionRequested->value,
+                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $selectedStatus !== SubmissionStatus::RevisionRequested->value,
             ])>
                 {{ $this->revisionCount }}
             </span>
@@ -226,8 +226,8 @@ new #[Title('Work Deliverables')] class extends Component {
             ✓ <span>{{ __('Approved & Completed') }}</span>
             <span @class([
                 'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-700/50 text-white' => $selectedStatus === SubmissionStatus::Approved->value,
-                'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' => $selectedStatus !== SubmissionStatus::Approved->value,
+                'bg-emerald-800/50 text-white' => $selectedStatus === SubmissionStatus::Approved->value,
+                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $selectedStatus !== SubmissionStatus::Approved->value,
             ])>
                 {{ $this->approvedCount }}
             </span>
