@@ -69,7 +69,11 @@ new #[Title('My Tasks')] class extends Component {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             @forelse ($this->tasks as $task)
                 <flux:card wire:key="task-{{ $task->id }}"
-                    class="group relative overflow-hidden transition-all duration-300 hover:shadow-xl border-slate-200/60 dark:border-slate-800/60 p-4 sm:p-6">
+                    @class([
+                        'group relative overflow-hidden transition-all duration-300 p-4 sm:p-6',
+                        'bg-slate-50/90 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 opacity-80' => $task->status === TaskStatus::Completed,
+                        'hover:shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900' => $task->status !== TaskStatus::Completed,
+                    ])>
                     <div class="flex flex-col h-full space-y-3 sm:space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div class="space-y-2 flex-1 min-w-0">
@@ -79,19 +83,10 @@ new #[Title('My Tasks')] class extends Component {
                                         {{ $task->category->name }}
                                     </flux:badge>
 
-                                    {{-- AI Moderation Status Badge --}}
-                                    @if ($task->status === TaskStatus::Pending || $task->ai_moderation_status === AiModerationStatus::Pending)
-                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                            {{ __('AI Moderation') }}
-                                        </span>
-                                    @elseif ($task->status === TaskStatus::Rejected || $task->ai_moderation_status === AiModerationStatus::Rejected)
-                                        <span class="px-2 py-0.5 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold text-[10px] rounded-md uppercase tracking-wider" title="{{ $task->rejection_reason }}">
-                                            {{ __('Rejected') }}
-                                        </span>
-                                    @elseif ($task->status === TaskStatus::Open)
-                                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
-                                            {{ __('Open') }}
+                                    {{-- Task Status Badges --}}
+                                    @if ($task->status === TaskStatus::Completed)
+                                        <span class="px-2.5 py-0.5 bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-extrabold text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
+                                            ✓ {{ __('Completed') }}
                                         </span>
                                     @elseif ($task->status === TaskStatus::UnderReview)
                                         <span class="px-2.5 py-0.5 bg-amber-500 text-white font-black text-[10px] rounded-md uppercase tracking-wider animate-pulse flex items-center gap-1">
@@ -103,13 +98,22 @@ new #[Title('My Tasks')] class extends Component {
                                             <flux:icon.arrow-path variant="mini" class="size-3" />
                                             {{ __('Revision Requested') }}
                                         </span>
-                                    @elseif ($task->status === TaskStatus::Completed)
-                                        <span class="px-2.5 py-0.5 bg-emerald-600 text-white font-black text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
-                                            ✓ {{ __('Completed') }}
-                                        </span>
                                     @elseif ($task->status === TaskStatus::InProgress)
                                         <span class="px-2 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
                                             {{ __('In Progress') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::Open)
+                                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold text-[10px] rounded-md uppercase tracking-wider">
+                                            {{ __('Open') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::Pending || $task->ai_moderation_status === AiModerationStatus::Pending)
+                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold text-[10px] rounded-md uppercase tracking-wider flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                            {{ __('AI Moderation') }}
+                                        </span>
+                                    @elseif ($task->status === TaskStatus::Rejected || $task->ai_moderation_status === AiModerationStatus::Rejected)
+                                        <span class="px-2 py-0.5 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold text-[10px] rounded-md uppercase tracking-wider" title="{{ $task->rejection_reason }}">
+                                            {{ __('Rejected') }}
                                         </span>
                                     @endif
                                 </div>
