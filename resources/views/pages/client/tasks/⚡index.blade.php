@@ -67,9 +67,16 @@ new #[Title('My Tasks')] class extends Component {
     }
 
     #[Computed]
-    public function completedCount(): int
+    public function filterOptions(): array
     {
-        return $this->allTasks->where('status', TaskStatus::Completed)->count();
+        return [
+            ['key' => null, 'label' => __('All Tasks'), 'count' => $this->allTasks->count(), 'color' => 'slate'],
+            ['key' => TaskStatus::Open->value, 'label' => __('Open'), 'count' => $this->openCount, 'color' => 'emerald'],
+            ['key' => TaskStatus::InProgress->value, 'label' => __('In Progress'), 'count' => $this->inProgressCount, 'icon' => 'bolt', 'color' => 'blue'],
+            ['key' => TaskStatus::UnderReview->value, 'label' => __('Under Review'), 'count' => $this->underReviewCount, 'icon' => 'clock', 'color' => 'amber'],
+            ['key' => TaskStatus::RevisionRequested->value, 'label' => __('Revision Requested'), 'count' => $this->revisionCount, 'icon' => 'arrow-path', 'color' => 'rose'],
+            ['key' => TaskStatus::Completed->value, 'label' => __('Completed'), 'count' => $this->completedCount, 'icon' => 'check', 'color' => 'slate'],
+        ];
     }
 }; ?>
 
@@ -114,111 +121,7 @@ new #[Title('My Tasks')] class extends Component {
     </section>
 
     {{-- Status Filter Bar --}}
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button type="button"
-            wire:click="selectStatus(null)"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null($selectedStatus),
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null($selectedStatus),
-            ])>
-            <span>{{ __('All Tasks') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => is_null($selectedStatus),
-                'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' => !is_null($selectedStatus),
-            ])>
-                {{ $this->allTasks->count() }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ TaskStatus::Open->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::Open->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::Open->value,
-            ])>
-            <span>{{ __('Open') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::Open->value,
-                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $selectedStatus !== TaskStatus::Open->value,
-            ])>
-                {{ $this->openCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ TaskStatus::InProgress->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::InProgress->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::InProgress->value,
-            ])>
-            <span>{{ __('In Progress') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::InProgress->value,
-                'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' => $selectedStatus !== TaskStatus::InProgress->value,
-            ])>
-                {{ $this->inProgressCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ TaskStatus::UnderReview->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::UnderReview->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::UnderReview->value,
-            ])>
-            <flux:icon.clock variant="mini" class="size-3.5" />
-            <span>{{ __('Under Review') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::UnderReview->value,
-                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $selectedStatus !== TaskStatus::UnderReview->value,
-            ])>
-                {{ $this->underReviewCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ TaskStatus::RevisionRequested->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::RevisionRequested->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::RevisionRequested->value,
-            ])>
-            <flux:icon.arrow-path variant="mini" class="size-3.5" />
-            <span>{{ __('Revision Requested') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::RevisionRequested->value,
-                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $selectedStatus !== TaskStatus::RevisionRequested->value,
-            ])>
-                {{ $this->revisionCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ TaskStatus::Completed->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === TaskStatus::Completed->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== TaskStatus::Completed->value,
-            ])>
-            ✓ <span>{{ __('Completed') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === TaskStatus::Completed->value,
-                'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => $selectedStatus !== TaskStatus::Completed->value,
-            ])>
-                {{ $this->completedCount }}
-            </span>
-        </button>
-    </div>
+    <x-status-filter :options="$this->filterOptions" :selected="$selectedStatus" />
 
     {{-- Tasks Grid --}}
     <div class="space-y-6">

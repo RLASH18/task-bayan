@@ -126,6 +126,17 @@ new #[Title('Work Deliverables')] class extends Component {
 
         Flux::toast(variant: 'warning', text: __('Revision request sent to freelancer.'));
     }
+
+    #[Computed]
+    public function filterOptions(): array
+    {
+        return [
+            ['key' => null, 'label' => __('All Submissions'), 'count' => $this->allSubmissions->count(), 'color' => 'slate'],
+            ['key' => SubmissionStatus::Submitted->value, 'label' => __('Awaiting Review'), 'count' => $this->submittedCount, 'icon' => 'clock', 'color' => 'amber'],
+            ['key' => SubmissionStatus::RevisionRequested->value, 'label' => __('Revision Requested'), 'count' => $this->revisionCount, 'icon' => 'arrow-path', 'color' => 'rose'],
+            ['key' => SubmissionStatus::Approved->value, 'label' => __('Approved & Completed'), 'count' => $this->approvedCount, 'icon' => 'check', 'color' => 'emerald'],
+        ];
+    }
 }; ?>
 
 <div class="space-y-6 sm:space-y-10 overflow-hidden">
@@ -169,77 +180,7 @@ new #[Title('Work Deliverables')] class extends Component {
     </section>
 
     {{-- Status Filter Bar --}}
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button type="button"
-            wire:click="selectStatus(null)"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null($selectedStatus),
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null($selectedStatus),
-            ])>
-            <span>{{ __('All Submissions') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => is_null($selectedStatus),
-                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => !is_null($selectedStatus),
-            ])>
-                {{ $this->allSubmissions->count() }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ SubmissionStatus::Submitted->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === SubmissionStatus::Submitted->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== SubmissionStatus::Submitted->value,
-            ])>
-            <flux:icon.clock variant="mini" class="size-3.5" />
-            <span>{{ __('Awaiting Review') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === SubmissionStatus::Submitted->value,
-                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $selectedStatus !== SubmissionStatus::Submitted->value,
-            ])>
-                {{ $this->submittedCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ SubmissionStatus::RevisionRequested->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === SubmissionStatus::RevisionRequested->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== SubmissionStatus::RevisionRequested->value,
-            ])>
-            <flux:icon.arrow-path variant="mini" class="size-3.5" />
-            <span>{{ __('Revision Requested') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === SubmissionStatus::RevisionRequested->value,
-                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $selectedStatus !== SubmissionStatus::RevisionRequested->value,
-            ])>
-                {{ $this->revisionCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="selectStatus('{{ SubmissionStatus::Approved->value }}')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $selectedStatus === SubmissionStatus::Approved->value,
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $selectedStatus !== SubmissionStatus::Approved->value,
-            ])>
-            ✓ <span>{{ __('Approved & Completed') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === SubmissionStatus::Approved->value,
-                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $selectedStatus !== SubmissionStatus::Approved->value,
-            ])>
-                {{ $this->approvedCount }}
-            </span>
-        </button>
-    </div>
+    <x-status-filter :options="$this->filterOptions" :selected="$selectedStatus" />
 
     {{-- Submissions List --}}
     <div class="space-y-6">

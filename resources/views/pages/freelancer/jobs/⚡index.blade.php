@@ -189,6 +189,18 @@ new #[Title('My Jobs')] class extends Component {
 
         Flux::toast(variant: 'info', text: __('Extension request sent.'));
     }
+
+    #[Computed]
+    public function filterOptions(): array
+    {
+        return [
+            ['key' => null, 'label' => __('All Jobs'), 'count' => $this->allJobs->count(), 'color' => 'slate'],
+            ['key' => 'in_progress', 'label' => __('In Progress'), 'count' => $this->inProgressCount, 'icon' => 'bolt', 'color' => 'blue'],
+            ['key' => 'under_review', 'label' => __('Under Review'), 'count' => $this->underReviewCount, 'icon' => 'clock', 'color' => 'amber'],
+            ['key' => 'revision_requested', 'label' => __('Revision Requested'), 'count' => $this->revisionCount, 'icon' => 'arrow-path', 'color' => 'rose'],
+            ['key' => 'completed', 'label' => __('Completed'), 'count' => $this->completedCount, 'icon' => 'check', 'color' => 'emerald'],
+        ];
+    }
 }; ?>
 
 <div class="space-y-6 sm:space-y-10 overflow-hidden">
@@ -224,100 +236,7 @@ new #[Title('My Jobs')] class extends Component {
     </section>
 
     {{-- Status Filter Bar --}}
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button type="button" wire:click="selectStatus(null)" @class([
-            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => is_null(
-                $selectedStatus),
-            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => !is_null(
-                $selectedStatus),
-        ])>
-            <span>{{ __('All Jobs') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => is_null($selectedStatus),
-                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => !is_null(
-                    $selectedStatus),
-            ])>
-                {{ $this->allJobs->count() }}
-            </span>
-        </button>
-
-        <button type="button" wire:click="selectStatus('in_progress')" @class([
-            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
-                $selectedStatus === 'in_progress',
-            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
-                $selectedStatus !== 'in_progress',
-        ])>
-            <flux:icon.bolt variant="mini" class="size-3.5" />
-            <span>{{ __('In Progress') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === 'in_progress',
-                'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' =>
-                    $selectedStatus !== 'in_progress',
-            ])>
-                {{ $this->inProgressCount }}
-            </span>
-        </button>
-
-        <button type="button" wire:click="selectStatus('under_review')" @class([
-            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
-                $selectedStatus === 'under_review',
-            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
-                $selectedStatus !== 'under_review',
-        ])>
-            <flux:icon.clock variant="mini" class="size-3.5" />
-            <span>{{ __('Under Review') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === 'under_review',
-                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' =>
-                    $selectedStatus !== 'under_review',
-            ])>
-                {{ $this->underReviewCount }}
-            </span>
-        </button>
-
-        <button type="button" wire:click="selectStatus('revision_requested')" @class([
-            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
-                $selectedStatus === 'revision_requested',
-            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
-                $selectedStatus !== 'revision_requested',
-        ])>
-            <flux:icon.arrow-path variant="mini" class="size-3.5" />
-            <span>{{ __('Revision Requested') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === 'revision_requested',
-                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' =>
-                    $selectedStatus !== 'revision_requested',
-            ])>
-                {{ $this->revisionCount }}
-            </span>
-        </button>
-
-        <button type="button" wire:click="selectStatus('completed')" @class([
-            'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-            'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' =>
-                $selectedStatus === 'completed',
-            'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' =>
-                $selectedStatus !== 'completed',
-        ])>
-            ✓ <span>{{ __('Completed') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $selectedStatus === 'completed',
-                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' =>
-                    $selectedStatus !== 'completed',
-            ])>
-                {{ $this->completedCount }}
-            </span>
-        </button>
-    </div>
+    <x-status-filter :options="$this->filterOptions" :selected="$selectedStatus" />
 
     {{-- Active Jobs --}}
     <div class="space-y-4 sm:space-y-6">

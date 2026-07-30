@@ -83,6 +83,18 @@ new #[Title('My Applications')] class extends Component {
     {
         return $this->allApplications->where('status', ApplicationStatus::Withdrawn)->count();
     }
+
+    #[Computed]
+    public function filterOptions(): array
+    {
+        return [
+            ['key' => 'all', 'label' => __('All Proposals'), 'count' => $this->allApplications->count(), 'color' => 'slate'],
+            ['key' => 'pending', 'label' => __('Pending'), 'count' => $this->pendingCount, 'icon' => 'clock', 'color' => 'amber'],
+            ['key' => 'accepted', 'label' => __('Accepted'), 'count' => $this->acceptedCount, 'icon' => 'check', 'color' => 'emerald'],
+            ['key' => 'rejected', 'label' => __('Rejected'), 'count' => $this->rejectedCount, 'icon' => 'x-mark', 'color' => 'rose'],
+            ['key' => 'withdrawn', 'label' => __('Withdrawn'), 'count' => $this->withdrawnCount, 'color' => 'slate'],
+        ];
+    }
 }; ?>
 
 <div class="space-y-6 sm:space-y-10 overflow-hidden min-h-screen">
@@ -118,94 +130,7 @@ new #[Title('My Applications')] class extends Component {
     </section>
 
     {{-- Status Filter Bar --}}
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button type="button"
-            wire:click="setTab('all')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'all',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'all',
-            ])>
-            <span>{{ __('All Proposals') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $this->tab === 'all',
-                'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => $this->tab !== 'all',
-            ])>
-                {{ $this->allApplications->count() }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="setTab('pending')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'pending',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'pending',
-            ])>
-            <flux:icon.clock variant="mini" class="size-3.5" />
-            <span>{{ __('Pending') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $this->tab === 'pending',
-                'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' => $this->tab !== 'pending',
-            ])>
-                {{ $this->pendingCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="setTab('accepted')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'accepted',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'accepted',
-            ])>
-            ✓ <span>{{ __('Accepted') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $this->tab === 'accepted',
-                'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' => $this->tab !== 'accepted',
-            ])>
-                {{ $this->acceptedCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="setTab('rejected')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'rejected',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'rejected',
-            ])>
-            <flux:icon.x-mark variant="mini" class="size-3.5" />
-            <span>{{ __('Rejected') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $this->tab === 'rejected',
-                'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300' => $this->tab !== 'rejected',
-            ])>
-                {{ $this->rejectedCount }}
-            </span>
-        </button>
-
-        <button type="button"
-            wire:click="setTab('withdrawn')"
-            @class([
-                'px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-2',
-                'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' => $this->tab === 'withdrawn',
-                'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800' => $this->tab !== 'withdrawn',
-            ])>
-            <span>{{ __('Withdrawn') }}</span>
-            <span @class([
-                'px-1.5 py-0.5 rounded-md text-[10px] font-black',
-                'bg-emerald-800/50 text-white' => $this->tab === 'withdrawn',
-                'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200' => $this->tab !== 'withdrawn',
-            ])>
-                {{ $this->withdrawnCount }}
-            </span>
-        </button>
-    </div>
+    <x-status-filter :options="$this->filterOptions" :selected="$this->tab" action="setTab" />
 
     {{-- Mobile Card List (visible < md) --}}
     <div class="block md:hidden space-y-3">
