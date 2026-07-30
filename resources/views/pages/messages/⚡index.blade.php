@@ -177,14 +177,66 @@ new #[Title('Messages')] class extends Component {
 
 <div class="h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] max-w-7xl mx-auto flex flex-col overflow-hidden bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl"
     x-data="{
+        activeConvId: @entangle('activeConversationId'),
+        authUserId: {{ auth()->id() }},
+        isPartnerTyping: false,
+        typingTimeout: null,
+
         scrollToBottom() {
             $nextTick(() => {
                 const el = document.getElementById('chat-messages-container');
                 if (el) { el.scrollTop = el.scrollHeight; }
             });
+        },
+
+        currentEchoChannel: null,
+
+        initEcho() {
+            if (!this.activeConvId || typeof window.Echo === 'undefined') return;
+
+            if (this.currentEchoChannel && this.currentEchoChannel !== this.activeConvId) {
+                window.Echo.leave('chat.' + this.currentEchoChannel);
+            }
+            this.currentEchoChannel = this.activeConvId;
+
+            const channel = window.Echo.private('chat.' + this.activeConvId);
+
+            channel.listenForWhisper('typing', (e) => {
+                if (e.user_id !== this.authUserId) {
+                    this.isPartnerTyping = true;
+                    this.scrollToBottom();
+
+                    if (this.typingTimeout) clearTimeout(this.typingTimeout);
+                    this.typingTimeout = setTimeout(() => {
+                        this.isPartnerTyping = false;
+                    }, 3000);
+                }
+            });
+
+            channel.listen('.MessageSent', (e) => {
+                this.isPartnerTyping = false;
+                if (this.typingTimeout) clearTimeout(this.typingTimeout);
+                $wire.onMessageReceived(e);
+            });
+        },
+
+        sendTypingWhisper() {
+            if (!this.activeConvId || typeof window.Echo === 'undefined') return;
+            window.Echo.private('chat.' + this.activeConvId)
+                .whisper('typing', {
+                    user_id: this.authUserId
+                });
         }
     }"
-    x-init="scrollToBottom()"
+    x-init="
+        scrollToBottom();
+        initEcho();
+        $watch('activeConvId', () => {
+            isPartnerTyping = false;
+            if (typingTimeout) clearTimeout(typingTimeout);
+            initEcho();
+        });
+    "
     @scroll-chat-bottom.window="scrollToBottom()">
 
     <div class="flex-1 flex overflow-hidden">
@@ -311,9 +363,28 @@ new #[Title('Messages')] class extends Component {
                         </div>
 
                         <div class="min-w-0">
-                            <h3 class="text-sm font-black text-slate-900 dark:text-white truncate">
-                                {{ $this->partner->name }}
-                            </h3>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-sm font-black text-slate-900 dark:text-white truncate">
+                                    {{ $this->partner->name }}
+                                </h3>
+
+                                {{-- Real-Time Typing Badge in Header --}}
+                                <div x-show="isPartnerTyping"
+                                    x-transition:enter="transition ease-out duration-200"
+                                    x-transition:enter-start="opacity-0 scale-90"
+                                    x-transition:enter-end="opacity-100 scale-100"
+                                    x-transition:leave="transition ease-in duration-150"
+                                    x-transition:leave-start="opacity-100 scale-100"
+                                    x-transition:leave-end="opacity-0 scale-90"
+                                    class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200/50 dark:border-emerald-800/60 shrink-0" style="display: none;">
+                                    <span>typing</span>
+                                    <span class="flex gap-0.5 items-center">
+                                        <span class="size-1 rounded-full bg-emerald-500 animate-bounce" style="animation-delay: 0ms;"></span>
+                                        <span class="size-1 rounded-full bg-emerald-500 animate-bounce" style="animation-delay: 150ms;"></span>
+                                        <span class="size-1 rounded-full bg-emerald-500 animate-bounce" style="animation-delay: 300ms;"></span>
+                                    </span>
+                                </div>
+                            </div>
                             @if ($this->activeConversation->task)
                                 <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
                                     📌 {{ $this->activeConversation->task->title }}
@@ -407,6 +478,27 @@ new #[Title('Messages')] class extends Component {
                             <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs">{{ __('Send a friendly hello to discuss project details, timelines, and requirements.') }}</p>
                         </div>
                     @endforelse
+
+                    {{-- Single Animated Typing Bubble at Bottom of Messages Stream --}}
+                    <div x-show="isPartnerTyping"
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 scale-90 translate-y-2"
+                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 scale-90 translate-y-2"
+                        class="group flex items-center gap-2 max-w-[85%] sm:max-w-[75%] mr-auto py-1 mt-2" style="display: none;">
+
+                        <div class="size-7 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0 shadow-xs self-end mb-0.5">
+                            {{ $this->partner?->initials() ?? 'U' }}
+                        </div>
+
+                        <div class="px-3.5 py-2.5 rounded-2xl rounded-bl-xs bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shadow-xs border border-slate-200/80 dark:border-slate-700/80">
+                            <span class="size-1.5 rounded-full bg-emerald-500 animate-bounce" style="animation-delay: 0ms;"></span>
+                            <span class="size-1.5 rounded-full bg-emerald-500 animate-bounce" style="animation-delay: 150ms;"></span>
+                            <span class="size-1.5 rounded-full bg-emerald-500 animate-bounce" style="animation-delay: 300ms;"></span>
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Messenger-Style Send Input Bar --}}
@@ -428,7 +520,7 @@ new #[Title('Messages')] class extends Component {
                                     <td style="vertical-align: middle; padding-right: 10px; border: none;">
                                         <div style="position: relative; width: 44px; height: 44px; display: block;">
                                             <img src="{{ $attachment->temporaryUrl() }}" class="rounded-xl object-cover ring-2 ring-emerald-500/30 shadow-xs" style="width: 44px; height: 44px; display: block;" />
-                                            <button type="button" wire:click="removeAttachment" 
+                                            <button type="button" wire:click="removeAttachment"
                                                 style="position: absolute; top: -6px; right: -6px; width: 18px; height: 18px;"
                                                 class="bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-full flex items-center justify-center text-[9px] font-extrabold shadow-md hover:scale-110 transition-transform cursor-pointer"
                                                 title="{{ __('Remove image') }}">
@@ -470,7 +562,7 @@ new #[Title('Messages')] class extends Component {
 
 
                         {{-- Messenger Auto-Expanding Textarea Input Bar --}}
-                        <div x-data="{ 
+                        <div x-data="{
                             openEmoji: false,
                             resize() {
                                 if (!$refs.input.value || $refs.input.value.trim() === '') {
@@ -485,7 +577,7 @@ new #[Title('Messages')] class extends Component {
                                     container.scrollTop = container.scrollHeight;
                                 }
                             }
-                        }" 
+                        }"
                         x-init="
                             $nextTick(() => resize());
                             $watch('$wire.form.message', val => {
@@ -501,20 +593,20 @@ new #[Title('Messages')] class extends Component {
                             });
                         "
                         class="flex-1 relative flex items-end bg-slate-100 dark:bg-slate-800/80 rounded-2xl focus-within:ring-2 focus-within:ring-emerald-500/50 transition-all">
-                            
+
                             <textarea x-ref="input"
                                 wire:model="form.message"
                                 id="chat-message-input"
                                 rows="1"
-                                @input="resize()"
+                                @input="resize(); sendTypingWhisper();"
                                 @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); $wire.sendMessage(); $nextTick(() => resize()); }"
                                 placeholder="{{ __('Aa') }}"
                                 class="w-full pl-4 pr-10 py-2 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400/80 border-0 rounded-2xl focus:outline-none focus:ring-0 font-medium resize-none max-h-36 leading-normal overflow-x-hidden overflow-y-auto chat-input-scrollbar"
                                 style="height: 38px; min-height: 38px;"></textarea>
 
                             {{-- Emoji Icon Toggle (Positioned to the left of the scrollbar) --}}
-                            <button type="button" @click="openEmoji = !openEmoji" 
-                                class="absolute right-3.5 bottom-2 text-slate-400 hover:text-emerald-500 transition-all duration-200 shrink-0 cursor-pointer" 
+                            <button type="button" @click="openEmoji = !openEmoji"
+                                class="absolute right-3.5 bottom-2 text-slate-400 hover:text-emerald-500 transition-all duration-200 shrink-0 cursor-pointer"
                                 :title="openEmoji ? '{{ __('Close emoji picker') }}' : '{{ __('Choose an emoji') }}'">
                                 {{-- Smile Emoji Icon --}}
                                 <svg x-show="! openEmoji" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-75 rotate-45" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -527,20 +619,20 @@ new #[Title('Messages')] class extends Component {
                             </button>
 
                             {{-- Floating Emoji Picker Popover --}}
-                            <div x-show="openEmoji" @click.outside="openEmoji = false" 
-                                x-transition:enter="transition ease-out duration-150" 
-                                x-transition:enter-start="opacity-0 scale-95 translate-y-2" 
-                                x-transition:enter-end="opacity-100 scale-100 translate-y-0" 
-                                x-transition:leave="transition ease-in duration-100" 
-                                x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
-                                x-transition:leave-end="opacity-0 scale-95 translate-y-2" 
-                                class="absolute bottom-12 right-0 z-50 shadow-2xl rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2" 
+                            <div x-show="openEmoji" @click.outside="openEmoji = false"
+                                x-transition:enter="transition ease-out duration-150"
+                                x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-100"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                                class="absolute bottom-12 right-0 z-50 shadow-2xl rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2"
                                 style="display: none; width: 320px;">
-                                
+
                                 {{-- Quick Reaction Shortcuts --}}
                                 <div class="flex items-center justify-between px-2 py-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 rounded-xl">
                                     <template x-for="qEmoji in ['👍', '❤️', '😂', '🔥', '🎉', '💯', '🙏', '👏']">
-                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji; $nextTick(() => resize());" 
+                                        <button type="button" @click="$wire.form.message = ($wire.form.message || '') + qEmoji; $nextTick(() => resize());"
                                             class="text-base sm:text-lg hover:scale-125 transition-transform p-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60">
                                             <span x-text="qEmoji"></span>
                                         </button>
@@ -548,7 +640,7 @@ new #[Title('Messages')] class extends Component {
                                 </div>
 
                                 {{-- Full Web Component Emoji Picker --}}
-                                <emoji-picker class="emerald-picker" 
+                                <emoji-picker class="emerald-picker"
                                     x-on:emoji-click="$wire.form.message = ($wire.form.message || '') + $event.detail.unicode; $nextTick(() => resize());"
                                     style="--num-columns: 8; --emoji-size: 1.2rem; --border-color: transparent; height: 300px; width: 100%;"></emoji-picker>
                             </div>
