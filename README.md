@@ -14,7 +14,7 @@
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 <p align="center">
   <img src="https://skills.syvixor.com/api/icons?i=laravel,livewire,tailwindcss,postgresql&perline=12&radius=40" alt="Tech Stack" />
@@ -30,29 +30,29 @@
 
 ---
 
-## ✨ Features & Architecture
+## Features & Architecture
 
-### 🏢 Client Portal
+### Client Portal
 - **Task Creation & Validation**: Post tasks with title, category, budget range, duration, and optional attachments.
 - **AI Moderation & Email Notifications**: Automatic background task validation via `ModerateTaskWithAiJob`. Sends automated email notifications (`TaskApprovedMail` / `TaskRejectedMail`) upon approval or rejection.
 - **Task Applications Review**: Inspect freelancer proposals, bid amounts, proposed timelines, and hire freelancers.
 - **Work Deliverables Management Hub**: Dedicated client deliverables portal (`/client/deliverables`) to review submitted work files, live demo links, approve work, or issue revision requests with detailed feedback.
 
-### 💼 Freelancer Workspace
+### Freelancer Workspace
 - **Smart Task Feed & Recommendation**: Freelancer Dashboard features an intelligent task recommendation system based on weighted interaction history:
   - **View**: `1.0` | **Click**: `2.5` | **Save**: `3.0` | **Apply**: `5.0` | **Share**: `1.5`
 - **Proposal Bidding**: Submit applications with proposed pricing, duration, and cover letters.
 - **Active Jobs Workspace**: Track ongoing jobs, submit deliverables (file attachments and live URL links), or request deadline extensions.
 - **Real-Time Client Messaging**: Instant WebSocket chat powered by Laravel Reverb.
 
-### ⚙️ Clean Service & Repository Architecture
+### Clean Service & Repository Architecture
 The application strictly enforces a clean two-tier backend design pattern:
 - **Service Layer (`App\Services`)**: Encapsulates all core business logic, task approvals, submission processing, and extension requests.
 - **Repository Layer (`App\Repositories`)**: Encapsulates Eloquent database queries, status filtering, and data retrieval.
 
 ---
 
-## 🖼️ Application Gallery
+## Application Gallery
 
 | | |
 |:---:|:---:|
@@ -63,7 +63,7 @@ The application strictly enforces a clean two-tier backend design pattern:
 
 ---
 
-## 🚀 Installation & Setup
+## Installation & Setup
 
 ### 1. Clone Repository & Setup
 ```bash
@@ -126,6 +126,6 @@ composer run dev
 
 ---
 
-## 📜 License
+## License
 
 This project is licensed under the [MIT License](LICENSE).
